@@ -1,8 +1,8 @@
 {
   "name": "opencode-digi",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "digi: a small TV-headed companion that floats inside OpenCode, in the desktop app and in the terminal",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "wavesnshapes",
   "homepage": "https://digi.directory",
   "repository": {
@@ -26,6 +26,7 @@
   "files": [
     "opencode",
     "LICENSE",
+    "NOTICE",
     "README.md"
   ]
 }

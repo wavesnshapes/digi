@@ -905,7 +905,7 @@ export function register(on,options){
     if(a==="debug"){
       let now="";try{now=JSON.stringify(await $.session.surfaces())}catch(err){now="error"}
       return {text:["digi debug (paste this back):",
-        "plugin 0.3.2, Claude Code "+diag.version,
+        "plugin 0.3.3, Claude Code "+diag.version,
         "surfaces at start "+diag.surfaces+", now "+now,
         "view setting: "+modeNow()+" (saved "+cfg.mode+", option "+opt.mode+"), hidden "+cfg.hidden+", widget seated "+widgetOn+", cell drawing failed "+clientBroken,
         "beside-prompt spot asked "+diag.beside+" times "+JSON.stringify(diag.besideBy)+", room "+JSON.stringify(diag.float),

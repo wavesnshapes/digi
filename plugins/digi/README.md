@@ -56,4 +56,4 @@ It draws in the Code tab of the Claude desktop app and in the terminal's fullscr
 
 ## License
 
-MIT. See `LICENSE`.
+Apache License 2.0. See `LICENSE` and `NOTICE`.

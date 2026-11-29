@@ -44,4 +44,4 @@ The code in `plugins/digi/hooks` and `opencode` is generated. Edit the files in 
 
 ## License
 
-MIT. See `LICENSE`.
+Apache License 2.0. See `LICENSE` and `NOTICE`.
