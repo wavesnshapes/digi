@@ -42,6 +42,10 @@ More on the plugin: [plugins/digi/README.md](plugins/digi/README.md).
 
 The code in `plugins/digi/hooks` and `opencode` is generated. Edit the files in `src`, then run `node build.mjs`. `src/app.html` is the desktop app itself, and the OpenCode Desktop part is built from it.
 
+## Contract
+
+`contracts/` holds the digi NFT contract, a release candidate for the Sepolia test network. It is not audited and not for mainnet. See [contracts/README.md](contracts/README.md).
+
 ## License
 
 Apache License 2.0. See `LICENSE` and `NOTICE`.
