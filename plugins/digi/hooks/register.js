@@ -272,11 +272,13 @@ function makeDigi(seed){
 
 // The free tier: basic layers only. A digi nobody has spawned is made here, with its own tables, so nothing in this
 // file can change what makeDigi gives for a seed. Every list a free digi is picked from is in FREE.
-// PROVISIONAL until the basic layer set and the free look are confirmed. Editing FREE changes every free digi, and
-// test/golden/free-v1.json has to be rebuilt on purpose when it does.
+// A free digi rolls Common, Uncommon or Rare, never Epic or Glitched, and a Rare one gets one upgrade from a short list.
+// Editing FREE changes every free digi, so test/golden/free-v1.json locks it like the main generator.
 const FREE_VERSION = 1;
 const FREE = {
   salt:0x46524545,                         // keeps a free digi unrelated to the spawned digi of the same seed
+  rarity:[.55,.27,.12],                    // the same odds as spawned digis, cut off after Rare
+  upgrades:["blade","shield","speakers","cables"],
   frames:["hover","orb","mini","bell"],    // 4 of the 16 bodies
   widths:[5,6], heights:[8,9],             // slim and cube heads only, no wide head and no side panel
   antennas:["rabbit ears","mast","no antenna"],
@@ -286,7 +288,7 @@ const FREE = {
   // the free look: a muted casing and metal. Only the screen and the accents carry the type's colour
   casing:{hues:[40,205,20],sat:[6,16],light:[70,48,24]},
   metal:{turn:[150,180,210],sat:[6,14]},
-  budget:230,
+  budget:[230,265,300],
   moves:{Signal:["Ping","Carrier"],Noise:["Hiss","Crackle"],Cipher:["Scramble","Key Tap"],Cache:["Recall","Preload"],
          Kernel:["Boot Kick","Interrupt"],Entropy:["Fizzle","Drift"],Latent:["Daydream","Hunch"]},
   basic:["Bonk","Nudge","Blink","Beep","Wiggle","Reboot"],
@@ -299,7 +301,8 @@ function makeFreeDigi(seed){
   const rf=(a,b)=>a+r()*(b-a), ri=(a,b)=>a+Math.floor(r()*(b-a+1));
   const pick=a=>a[Math.floor(r()*a.length)], chance=p=>r()<p;
 
-  const rar=0, ti=ri(0,6), type=TYPES[ti], plan=pick(FREE.frames);
+  const rr=r()*FREE.rarity.reduce((a,b)=>a+b,0), rar=rr<FREE.rarity[0]?0:rr<FREE.rarity[0]+FREE.rarity[1]?1:2;
+  const ti=ri(0,6), type=TYPES[ti], plan=pick(FREE.frames);
   let G=[];for(let y=0;y<H;y++)G.push(new Uint8Array(24));
   const set=(x,y,c)=>{if(x>=0&&x<24&&y>=0&&y<H)G[y][x]=c};
   const rect=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,c)};
@@ -308,12 +311,16 @@ function makeFreeDigi(seed){
   // the head always ends on row 12, the body gets rows 13 to 23
   const hx=pick(FREE.widths), hh=pick(FREE.heights), ht=13-hh, hb=12, tt=14, ao=ht-3;
 
+  const ups=rar===2?[pick(FREE.upgrades)]:[];
+
   // body, stamped from its frame
   const F=FRAMES[plan], CH={M:2,S:1,A:3,D:5,G:6,F:11,C:7};
-  F.t.forEach((row,j)=>{for(let dx=0;dx<12;dx++){const ch=row[dx];if(ch===".")continue;m(dx,13+j,1,1,CH[ch.toUpperCase()])}});
+  let reach=0;
+  F.t.forEach((row,j)=>{for(let dx=0;dx<12;dx++){const ch=row[dx];if(ch===".")continue;m(dx,13+j,1,1,CH[ch.toUpperCase()]);if(j>=1&&j<=3)reach=Math.max(reach,dx+1)}});
   const hand={x:12+F.hand[0],y:13+F.hand[1]};
   const chest=pick(FREE.chests), cy=13+F.chest;
   if(chest==="core")[12,11].forEach(x=>{for(let j=0;j<2;j++)if(G[cy+j]&&G[cy+j][x])G[cy+j][x]=7});
+  if(ups.includes("speakers")){const sx=Math.min(8,reach);m(sx,13,3,4,2);m(sx+1,14,1,1,5);m(sx+1,16,1,1,6)}
 
   // head and screen
   m(0,ht,hx,hh,1);
@@ -324,6 +331,9 @@ function makeFreeDigi(seed){
   const ant=pick(FREE.antennas);
   if(ant==="rabbit ears"){for(let i=0;i<3;i++){set(10-i,ao+2-i,2);set(13+i,ao+2-i,2)}set(8,ao,3);set(15,ao,3)}
   else if(ant==="mast"){m(0,ao+1,1,2,2);m(0,ao,1,1,6)}
+  if(ups.includes("cables")){m(hx,hb-2,1,1,6);m(hx,hb-1,1,2,3);m(hx-1,hb+1,1,1,3)}
+  if(ups.includes("shield")){const x=23-hand.x-2;rect(x,hand.y-3,3,6,3);rect(x+1,hand.y-2,1,4,6)}
+  if(ups.includes("blade")){for(let i=0;i<7;i++){set(hand.x+1+i,hand.y-i,6);set(hand.x+2+i,hand.y-i,6)}}
 
   // colour
   const th=type.hue+rf(-10,10), C=FREE.casing, M=FREE.metal;
@@ -355,16 +365,19 @@ function makeFreeDigi(seed){
   const setBoost=hx===6?{2:1.1}:{3:1.15};
   const antBoost=ant==="mast"?{4:1.15}:ant==="rabbit ears"?{4:1.1}:{};
   const w=F.bias.map(v=>v*rf(.75,1.25));
-  [setBoost,antBoost].forEach(b=>{for(const i in b)w[i]*=b[i]});
+  [setBoost,antBoost].concat(ups.map(u=>ATT[u].boost)).forEach(b=>{for(const i in b)w[i]*=b[i]});
   const tot=w.reduce((a,b)=>a+b,0);
-  const stats=w.map(v=>Math.max(12,Math.min(99,Math.round(v/tot*FREE.budget))));
+  const stats=w.map(v=>Math.max(12,Math.min(99,Math.round(v/tot*FREE.budget[rar]))));
   let name=pick(SYL)+(chance(.55)?pick(SYL):"")+pick(END);
   name=name[0].toUpperCase()+name.slice(1);
-  const moves=[[pick(FREE.moves[type.n]),ri(8,14)*5],[pick(FREE.basic),ri(6,12)*5]];
+  const m1=pick(FREE.moves[type.n]), moves=[[m1,ri(8,14)*5],[pick(FREE.basic),ri(6,12)*5]];
+  const skills=[], combos=[];
+  ups.forEach(u=>{const a=ATT[u];moves.push([a.move,ri(11,19)*5]);skills.push({n:a.skill[0],d:a.skill[1]});
+    combos.push({steps:[a.move,m1],seq:`${a.move} then ${m1}`,n:a.fin[0],d:pick(CEFF)})});
   const tag=b=>{const t=Object.keys(b).filter(i=>b[i]>1).map(i=>STATS[i]);return t.length?t.join(", "):null};
   const cap=x=>x[0].toUpperCase()+x.slice(1);
   const frameTag=STATS.filter((x,i)=>F.bias[i]>1).join(", ")||"balanced";
-  const traits=[[cap(plan)+" frame",frameTag],[setName,tag(setBoost)],[cap(ant),tag(antBoost)],["Face "+faceText,null]];
+  const traits=[[cap(plan)+" frame",frameTag],[setName,tag(setBoost)],[cap(ant),tag(antBoost)]].concat(ups.map(u=>[cap(u),tag(ATT[u].boost)])).concat([["Face "+faceText,null]]);
 
   const tpool=FREE.tend.slice(), tend=[];
   for(let i=0;i<2;i++)tend.push(tpool.splice(Math.floor(r()*tpool.length),1)[0]);
@@ -373,7 +386,7 @@ function makeFreeDigi(seed){
 
   return {free:true,gen:FREE_VERSION,seed,rar,tend,bank,setName,ant,type:type.n,ti,plan,G,rgb,h:th,face,faceText,faceRGB:hsl(th,100,76),
     scr:{x0:sx0,x1:sx1,y0:sy0,y1:sy1},tile:`rgb(${tl[0]},${tl[1]},${tl[2]})`,
-    stats,name,moves,skills:[],combos:[],traits,ups:[],geo:{hand,hb,tt,hx,ao},
+    stats,name,moves,skills,combos,traits,ups,geo:{hand,hb,tt,hx,ao},
     beats:TYPES[(ti+1)%7].n, weak:TYPES[(ti+6)%7].n,
     token:null, hex:seed.toString(16).padStart(8,"0")};
 }
@@ -404,6 +417,22 @@ const STAGE = {
 const stageOf=s=>STAGE[s]?s:"AI";
 // what a digi says with no model: the stage's phrases, then its own
 const stageBank=(d,stage)=>STAGE[d.free?"AI":stageOf(stage)].w.concat(d.bank);
+
+// Small glitches for Rare and Epic digis, always inside the screen of the head and nowhere else: now and then one
+// character of the face flickers, and on an Epic one row of the screen lights up for a moment. Glitched digis keep
+// their own, bigger effects. Worked out from the time alone, so it looks the same at any frame rate.
+// p: how likely a glitch is in any eighth of a second. row: whether a row of the screen lights up too.
+const GLITCH_SMALL = {2:{p:.035,row:false}, 3:{p:.07,row:true}};
+function smallGlitch(d,t){
+  const g=GLITCH_SMALL[d.rar]; if(!g)return null;
+  const slot=Math.floor(t*8), k=d.seed%977, u=hsh(slot,k);
+  if(u>=g.p)return null;
+  const v=hsh(slot+.5,k), rows=d.scr.y1-d.scr.y0+1;
+  return {ch:"#?%&"[Math.floor(v*4)], eye:hsh(slot,k+.5)<.5, row:g.row&&v<.6?d.scr.y0+Math.floor(hsh(k,slot)*rows):-1};
+}
+const glitchFace=(face,g)=>g?Object.assign({},face,g.eye?{eyes:[g.ch,face.eyes[1]]}:{mouth:g.ch}):face;
+// a lit row of the screen: the screen's own colour, pulled a third of the way to the colour of the face
+const glitchRow=(d,c)=>[0,1,2].map(i=>Math.round(c[i]+(d.faceRGB[i]-c[i])*.33));
 
 // Every move, skill and combo as a short sequence of animation steps
 function buildPlays(d){
@@ -675,6 +704,7 @@ function compose(d,m,still){
   else if(m.drag&&m.drag.moved)face=Object.assign({},d.face,{eyes:["O","O"],mouth:"o"});
   else if(!still&&m.t<m.blinkEnd)face=Object.assign({},d.face,{eyes:["-","-"]});
   if(d.rar===4&&!still&&Math.random()<.2){const g="#?%&"[Math.floor(Math.random()*4)];face=Object.assign({},face,Math.random()<.5?{mouth:g}:{eyes:[g,face.eyes[1]]})}
+  const sg=still?null:smallGlitch(d,t);face=glitchFace(face,sg);
   let shift=null;
   if(d.rar===4&&!still&&Math.random()<.15){shift={};const y=3+Math.floor(Math.random()*17),s=Math.random()<.5?-1:1;for(let i=0;i<3;i++)shift[y+i]=s}
   const pulse=still?.3:Math.max(k,(Math.sin(t*4)+1)/4);
@@ -695,6 +725,7 @@ function compose(d,m,still){
       const c=d.rgb[y][x];let r=c[0],g=c[1],b=c[2];
       if(id===7||(id===3&&d.rar>=3)||(id===6&&d.rar>=2)){const q=pulse*(id===7?1:.55);r+=(255-r)*q;g+=(255-g)*q;b+=(255-b)*q}
       else if(id===11&&!still){r=255;g=110+Math.random()*130;b=30}
+      else if(id===10&&sg&&y===sg.row){const q=glitchRow(d,c);r=q[0];g=q[1];b=q[2]}
       const xx=x+rs;if(xx<0||xx>=BW)continue;
       const i=(y*BW+xx)*4;buf[i]=r;buf[i+1]=g;buf[i+2]=b;buf[i+3]=1;
     }
