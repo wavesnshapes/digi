@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>my digis - digi.directory</title>
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="home" href="/">digi.directory</a>
+    <span id="who" hidden><span id="addr"></span> <button id="out" class="quiet">Sign out</button></span>
+  </header>
+
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <section id="signedOut" hidden>
+    <h1>Sign in</h1>
+    <p>Connect your wallet and sign one message. That's it. <strong>It is only a signature. It is not a transaction, it costs nothing, and it can't move anything.</strong></p>
+    <div id="wallets"></div>
+    <p id="noWallet" hidden>I can't see a wallet in this browser. Open this page in a browser that has your Ethereum wallet.</p>
+    <p class="small">This is the only place a digi ever asks for your wallet. Companions and plugins never do.</p>
+  </section>
+
+  <section id="signedIn" hidden>
+    <h1>My digis</h1>
+    <p id="stale" class="warn" hidden>I couldn't reach Ethereum just now, so this is the last list I saw.</p>
+    <ul id="digis" class="cards"></ul>
+    <p id="noDigis" hidden>No spawned digis in this wallet yet.</p>
+
+    <h2 id="pair">Approve a platform</h2>
+    <p>Your companion shows a code. Type it here to let it show your digis.</p>
+    <form id="codeForm">
+      <label for="code">Code</label>
+      <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" required>
+      <button>Look up</button>
+    </form>
+    <div id="confirm" class="box" hidden>
+      <p><strong id="cPlatform"></strong> on <strong id="cInstall"></strong> wants to pair.</p>
+      <p class="small">It will be able to list your digis, read growth settings and report token counts for growth. It can never sign, move anything or see your wallet. Only approve a code you just saw in your own companion.</p>
+      <button id="approve">Approve</button> <button id="deny" class="quiet">Refuse</button>
+    </div>
+
+    <h2>Approved platforms</h2>
+    <ul id="passes" class="cards"></ul>
+    <p id="noPasses" hidden>Nothing approved yet.</p>
+  </section>
+</main>
+<script src="account.js"></script>
+</body>
+</html>
