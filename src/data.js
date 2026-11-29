@@ -1,3 +1,6 @@
+// The generator version. A token stores its seed and this number, and the pair must give the same digi forever.
+// Version 1 is locked by test/golden. Never edit a trait table or makeDigi in place: add a new version beside it.
+const GEN_VERSION = 1;
 const H = 24;
 const FONT = "'DotGothic16','Courier New',monospace";
 const TYPES = [
@@ -9,7 +12,7 @@ const RARITY = ["Common","Uncommon","Rare","Epic","Glitched"];
 const BUDGET = [230,265,300,340,390];
 // Body frames. Every digi floats: a compact torso with a pair of arms and something underneath to keep it
 // in the air. Each frame is the right half of the body, drawn by hand on a 12 by 11 grid and mirrored.
-// Row 0 is the neck row under the set. M metal, S casing, A accent, D dark, G glow, F flame.
+// Row 0 is the neck row under the head. M metal, S casing, A accent, D dark, G glow, F flame.
 // hand: where blades and shields mount. chest: row for the chest detail. All frames are equally likely.
 const FRAMES = {
   hover:{t:["D...........","MMMMM.......","MMMMM.SS....","MMMMM.SS....","MMMM..SS....","MMMM..AA....","MMM.........","DD..........","FF..........","FF..........","F..........."],hand:[7,5],chest:2,bias:[.9,1,.8,1.3,1.3]},

@@ -1,0 +1,841 @@
+{
+ "note": "Free tier generator: sha256 of every field of makeFreeDigi(seed). Not frozen until the free rarity cap is confirmed.",
+ "version": 1,
+ "frozen": false,
+ "seeds": {
+  "0": "b2949ccd638b874c50884b20bc044675a0acf3985a81884074f3d5347d354a53",
+  "1": "fb24ccd55be11cb1db6a40ed954f54b98824fcaed5f061c6599c330b90d5470a",
+  "2": "e76a998daf12e2bb4375bf9282f281353f24c0ca39920fc421fd5b40d9f332f8",
+  "7": "ccc98ece97706114730a5b841e3995799b7918a5c18128fe715dd537b5ccb66e",
+  "42": "55749a04968eebac2888e46d8f7c0219d0cd66c93e9beb5f9cfb25125f089e88",
+  "255": "e01cd75b61137e65a573301b9e0aded2d39f397b5112fb58641a67c11bf6495e",
+  "65535": "474045dc19c3b7f4b8149778055b10c2ea584faa93fe6d985fe4932e449e8519",
+  "10572508": "40f7024af766a065117768d9d71bedbe42dbceb77e5f89ac460f7c16f6781ec6",
+  "28738237": "135abf7b57a219fe313e815800d02731df46497381d671c223326423cbab520b",
+  "44928445": "fde5fe9de703f3b9fa8c3ec0be30883cf7367f5a283b92e68810d76845ad48da",
+  "54236890": "2687402de4be14fa1220a5b9d407373f2c6d991e0b23c4b8c34c75c781f50ab9",
+  "56804942": "b00c952195649b3bbfed6ed48324f7812b75eaa4df12c02c8fdeddf8f90ac72a",
+  "66636243": "84a995fc009b6638e6cf7ed8be67e20ce4c2cf1e312c066e32af46593b77e6a3",
+  "69093447": "c731768b24a644b94c204bbee5e04d9f227bb12d09aa1f7cf4bcf227c655741d",
+  "71477761": "7f0515da71a5110c8d16e41d8d5e6759c2fde8ca35adf2be28db7f064bbb5474",
+  "104592783": "b1a006092f7ddac65d6ecbd91e23a36f2c11e0699d3b2452803baeeaa0395d8d",
+  "113891025": "179308a817be658f2d407adbc854429a8dc60d8329b409ba245e6b6b87301376",
+  "118756367": "fdb88a013c464b8d3d869c78f012865b69784d9cb0f6dd65fb5ffa16b15016c0",
+  "121746353": "8e30a36f0b7869da4a6d44d65488e6641461cdbf4b80e6ef0827ad7fbecc0145",
+  "123456789": "97bfc4b04884e98955df51610cb6ad3c4c64f6fe44d925992af6e3dcdb062f04",
+  "129080651": "339a82e39727338f2a85e16974aa8548da66118f48f5e2147f00afcfaecbee43",
+  "131581727": "05e4148a5bf52a44b19662419b243a0fc0451252ee62646494caef7de04c6f34",
+  "142316297": "90219ae93cebfc3515b1803e9557c07ddc632602b1b693021867005047587cbf",
+  "153897889": "70ce11b2faadd5977773f2f92dceb9974103dbfe580c61743b03d0b895bbbea3",
+  "159671001": "345c0fc8764dbd4a872032323b982b95baafb07a5034b606bd0d75e2a5f4ad00",
+  "164246892": "0f98cfc354d98a884a1e696bda6a3fae826a9785ad97d40016b40905ccead5f7",
+  "165655168": "5e4fdf07697587700442bc22bae18a245293aea7458fb7a1ae061d5136fa88e6",
+  "204974989": "ea565be8c06bd3a0bad18a8a083051ba67543f684343c5503549ce1a192e9a7c",
+  "217213155": "a21da82a081e7c288e8970bbf4e5b33b3b14635bad9a4db77a112592351ed0cb",
+  "226955920": "2136cb1d827f58999a6866db7c527cb8947aaf78c4b4934dff26cea941b32ba6",
+  "239567172": "299a8d9d09ff79aada9752367ecbc466f740b422829f8a00e880b1720f3744f3",
+  "268988296": "179265f3c74c87122fe59e87d2831f3746db5581ae9cec822e4a79de8b1643cf",
+  "272663969": "53ec43ab873411231187ceab06728c9d9e109e4a4c1a85b0eabac3601b24e32c",
+  "327661223": "7a2c97ad8a59eb97b482dcda13780949cfb87d11e9c8b66218f0c5ccbc2c1d79",
+  "364794520": "a8fdfa6d67d352f267154b9825cf97edf6f935c3df15bcf5628445029f9f7663",
+  "365019442": "969b27289ab9180fac3c831919772990cfe4e0dfdebce0e6be001606e39d8488",
+  "378428156": "6331d59166165c68f0ab7c8f0ee6011c3a18f3ac373c55c11c5055c0e8ffe77f",
+  "393688188": "e3ba21bb0da9056e49685e8ba25159eeba0e4a2823e8a17ee7df1f7eef56dbfe",
+  "416648468": "5e1d11e7d0fa85dbf630ec324abd06a6673ea426fdbc7a5e28ae82aaf83f9816",
+  "419310352": "de22369774c38d2b36a8b54e7e6975a7c592e9c0b5d2f40de7568ee40964f14f",
+  "428566751": "36fca594c049387e77a1eb30c2e5d34542fd9f995e46184a53bcfba57d76b2bd",
+  "435211398": "fbbbcf59559916dc40c4e04368e6d7528289cafc067f818914e8d30c07e21ece",
+  "439209295": "9ba84f77f24ed7b8566e7a2b61d5f1f6f02ece4cc7231da09d3e042b63673633",
+  "439755306": "1ff841a85510ba0d7d2b1f6991a1abe7af18c260b817d8b633bc69e0e0d18af2",
+  "448790275": "fb06ff1f8c16540c17d490953c6df4cd0da5b5b970c352d987ddbe96722f318a",
+  "468176713": "1ab5856ce05bad703c4f4b626d79bed6e9d6763731c99cd13c04ae632c056d7c",
+  "487228310": "05a86efce939baf3554ee8a6477acde14f668b0a50762832603e448a90397d08",
+  "517979198": "31dab2dd25949b4042ccfaae2d6f06faf7c23fde8f732e0ab4b2c29a7c218d90",
+  "519364559": "fc6c46fc805a5498cd19113dbef752424ed552e5451f2b566cf0ecfabbacd272",
+  "538536616": "6b21d48b5c5da1d8e2ca486479ed2c0be22410e4cb48a794156692a2ebd1fbb4",
+  "541380241": "1c75dfae59855ad0cd93504ac57bf59650e5c81cd0145402b83ea91d8419c982",
+  "557091966": "fbba56fc605b893b2a94fe36e29d1d4e18960ca76baf9716effe7f0ad99fb66c",
+  "560218767": "c13aa87aba25b7404daef3e2cd8bde8a86c6d48368c585e4b2375dfe280f0c83",
+  "593667302": "ced17a68d9e28ab45109b87401efdd111accecc27545ec3cec23fde15cff8a08",
+  "597145595": "d4435a8603ef6f2728bca3dae6ac882cf2bed19b31697e4f784680ec7b3ca500",
+  "601260710": "107fe64a81358566008c215a196b2a83b47f8b385816550c4e204a68cc9dff00",
+  "612349476": "4e94e3be437e8d4b07b64312fb26cda2e0329ecd6f3aef4c1eb06668b8d38eb2",
+  "635502018": "a1dbf3502227f6a7d323b99b5492ac576593069fc53be48ed4c616df55c84b88",
+  "658576391": "fa2fa8c314bfec6a16ada488fef4a1113c8cffa8a0d5117bf24db6fec3be0f99",
+  "660962150": "9272b4e20b9f80634c011ce013e35b1874484f4d60babdc307e6f989f478b62a",
+  "684894291": "c2e1db782c3bb1ca32bea3994fb26a4876821ec966a9fccd5610c0bbcf8ccfb0",
+  "693064798": "477a12b98e86449c92652172557fec1f776c007367a5a9a7eb5ab3eaa2ca54a8",
+  "711668904": "fdb192034d41aa94a8bd5a877e8ea532bd2d5154cf232172a6e605fe645e3eee",
+  "766447014": "12638be38cee18590654cde110b0c9216033c723ca6479bbbbf40d9e7bde5aca",
+  "827560472": "1752db5ba4312b94e7cb662cf8eb224be0d91521ee3253405100b2ace4cc8bac",
+  "854181750": "4a68a6c75234ad07aa93eb49b3301998d8871c8bf9a6c3f552b39c46929bd938",
+  "888662056": "8531854544ba45f6490c3b9319f52f03166284645a8f8658bfd2b402b56bc766",
+  "892637772": "6d4355440d8ababde252d3597cfd40aabc83023bdc877a026e3590d2ce4615b3",
+  "912404016": "bb407cf5edcd47856535784a089968b30ba42af2dc4e1222c498fc5f752d968a",
+  "914190759": "4ce5044c0d3f6cd9d0e970c81e88c3870ba78ae811a97bca2aeb01c8e54ef1ba",
+  "926487108": "0b1ef7f89e73aa197a1d7a8851f8aacf6f08a990b7212473e13bc607d641401f",
+  "929171640": "c3398ddff04298b3e8316bf942d17c4f891be300f3acce76f4712204b63c702f",
+  "949148935": "47aebaa79a8ecfaeed6cc8cfcc3d87f574aeef565da231dae602a4cb67cdf471",
+  "950780493": "6e58b53d6c3b3f3a5e784b1bdc04f78618b515ee09cf4dd83c76e54bd1b1e3a5",
+  "954442086": "7be56255b1745c0dd62da5976bee52ed1ddba802ae46716829b9fd258c7ff3b6",
+  "957925343": "c237d78e7ea56b255c1ef6875d5b1a6e57dc820c4ef5a1249b1455e19cefa3d7",
+  "988366950": "29e3e334181f8d045b7b532c19815bdd6b9ab89356ebf78857f2ac7bc4d0bd36",
+  "1048347591": "7bbc05e423cc4537277b196dc43260893c375d1fc65d68f444421cc90c2d7120",
+  "1096220241": "cedddc89de49cda48ce0b153e42690567c1267cd359b1b4742a658ab9ba412d5",
+  "1148983871": "3ac1ff7eda286d5311c66e37b5eb8b3a892241032374b0695957c2ad673a7715",
+  "1161177657": "57c566157cf7cd6a0bf5883c66ba6ef58a8a48d58272adc92178829b15389a09",
+  "1170320662": "a293192887a2558ecd87c90d498dbff73d99578f6826a6dd4da20d886ecb7982",
+  "1185437202": "2fd6132b9e9eafef7350c50c9a50844c85bfa294ae37964d8456d677577e72dc",
+  "1202312219": "7f78d82fb3d9ff85733252488e58c1084d336403c859c65b57a78b9feba10c60",
+  "1207159330": "662ed5fb4d84eb838131f38aa241dbd835d4f5a4fdb118ae3ba320bda7f674db",
+  "1212995479": "9dd7116e36ec6e95d8d64dcea5c5344ff1130a208265285457c97167073256d3",
+  "1220812353": "a8f2979f9a6271b390452c53f4bb5a908f9149483f1a9b3fd3b0d6a594fe585a",
+  "1246271973": "181df4ca60f5c6288546b7498d688d025b3443c8371391842d47733ff7ea9fbc",
+  "1247650136": "10007e1d6238e300b68040493785bc5c281686ebd2da627a896fbf97563d6339",
+  "1257220705": "2d27ebc84e6ee2961e5ed97eda5500f39754c6c4b0ee181738b2c4f9bf7ce385",
+  "1277152502": "c6631f3fddf668779ec094d380a11bc83a2328c4b062198688f839b08f370d75",
+  "1278480654": "6e7f65a135a8cd5c5c6c1316d43ca334ddcbf6f92ebb2d274960de606b627cd8",
+  "1318725439": "5b2204b2e549731559a413adfe3b47c730c743037218ecf56b6dbb5cd254f1b0",
+  "1322827434": "f74dd645fdb67c54e4cb05fde6251d826ab220549cc380b1ba10827f018e991f",
+  "1327660240": "71d9cd91bc5baedc0e8f82a4fb3201baa3e4f9cba12bc1d63f17ee6b9b4b0218",
+  "1347287833": "b4f093ad7c07a1c44d77e87f014f48ba9cc5aa1065f30e545ac58023e1735a93",
+  "1372841667": "8b09318e0fe0e3dbbfdd95c882ff635b3d4048b5d8f13df779ae314a6a1c005d",
+  "1404290720": "d629ae50ef90124a28c8a1d81a6a1c5e65ba1f637fcf0c4adb798a891b01ac69",
+  "1423892735": "f0e6265128aed8e500c125cef3c63bdf58fe70e5b93c455814fff1aee8ff60ef",
+  "1427112298": "82f3d5b1de2386e0d595c4cd1bc3d186b6b68ad894fccb93c6efc0e68631cee3",
+  "1428858901": "d1fc25d659efcd94ac31fafc2f4758a30144b3ac505b7b1633c3d541ea8ef50c",
+  "1428859080": "b69f3d03f9cab5562b9f1667ad3383288848c4f193a1bb2c68f2ee191f2d3980",
+  "1487112893": "8ddd6c7aa7680879e26094ab1f63a14549d8f43776ae37c4e79d33f7c829647c",
+  "1525016090": "5b3b7ec406d09c7939f679d5d9b349b79061f0d3250b0a23992f6fac115ce8a7",
+  "1530822280": "2b2b853558f50f76ad6729083f03a468660cd7f661d9f3600146ef1728620755",
+  "1545073403": "4d35a1d9b02d6fa36250b663bb64a8a1ad5c11e44b86817fe998cc64f073eb6c",
+  "1584397327": "26364834d32f9e1e5ef5264bef57d42334d2e874515e3403ef04650652ef420b",
+  "1591345650": "8efe3827e7dfb89cf89cd4e928ede81056f389c5efcec3cf34aaa853f6add24d",
+  "1616042865": "a3eeb20dca4d219ffa18733814c25deb1bdf3c3952eb63fa73d6794675365440",
+  "1617116738": "d3f5f02e2443e97730734ae74618b1637a5335a75027365e9e2ecc928d763e0d",
+  "1633244510": "989829d0396712f8535743da681bf250a0d989e9dacc78057e6101d64cadaca8",
+  "1671090823": "d86c1e786b050ace6dee7be3cab16d94f17b7893adc9cb5bd25eced8ecd14b6b",
+  "1681362158": "dcf0d4fa8b4cec3d941637c447774397074a4716277411b65b3fb2f502c35200",
+  "1718178074": "1cff4fb31dba0182ea67d311106321060d11a43afbc59b1a4367ac1c569f1d47",
+  "1735853316": "6c952759fada97f27e4bc2cef15e036ea2433145466cc252263cb94be37673cc",
+  "1741371524": "62ba43755a2eeb6ed16c49fff14fd081ec17b1ab54a29f56cde96641436dcc05",
+  "1746412916": "0794454f7f2b80251b184fa4fcc016bb6bf8f5a300febf9443cba012156ccd4c",
+  "1803034151": "a5fdc51de1d533ada1b749368501d0cbccce54f7ca8ee85b82bcc2c31ec5f193",
+  "1807862025": "79d06c7032c50182d3bb0315f088aa42cdba69b8bf7c393814be9430f7d1c080",
+  "1839341174": "5907d874ded9c210f40d723c88964d94b686a37356686a1ed08dcb6be0ebf986",
+  "1859601707": "37e25c2dc2e73604c468fd2111db4b61a9270e368ca73fa50ab5debbe6c2274f",
+  "1859924107": "56d171c5a398c93cd689c9ecf8766b3783eb8706808121f7641568a16e900f99",
+  "1861685392": "1d6004e0d81de91084fcc25ea1806383ee748e9607d7c14b5f377feffbc9e5b0",
+  "1893320515": "fa830601f0ba35c410e798e205c7a00f4590e4554342262b82a7c53445c6515a",
+  "1939233220": "1e16743b0d67809bf1233148d72ffc1f55b6f2e426024b690cc6b81d7c85fe53",
+  "1973318798": "9cbe6f1095f88afdd0c9783caa7747fd81a732192ca6f6c329388c719b9ceac4",
+  "2003749012": "91ba818e3b4c5362d2482246c34d7f98d0a59368edfb62752802b4d53f39e87f",
+  "2004208113": "bd8ad9bc418b49aa5ae3ade636dd6313e66718b7615f41faba81fc35afda6416",
+  "2030487393": "364c2dc75d5bbb4f6f026b5c8472c3eab5290b9825636d2d219afafaef951e5b",
+  "2033883391": "deb69e9efdae87ff2403d4d1f30216f681850ae5c1d596c21c6c7aa6f097da91",
+  "2048477980": "60d3bb553df5fcc6475950ab456ce3f495d6435776834ee21f0080daa9808cd5",
+  "2053072079": "f5034c7cdc941aa70e795add657b4e3e72f1291590cbaeb34c1c958896c62a80",
+  "2085122458": "00254024c46ff296891cd97821549c3d3f59278637ca695b8bbd303d4d63cf17",
+  "2113081745": "9399eeee5335c82a679f0d1a61fff8d4d7b237d12216fa6754abb2008a2510e0",
+  "2126706092": "abdebcd8c1cf46e70987743995a84e1f8c587ec2beb89dc633ec276a914f0e88",
+  "2138745679": "76ccdce15efe2cf4a7e06f24e34c780442bcbcb061a13e2cabab3895faea434d",
+  "2147483647": "e3d250e184d94e2003e79775c1ece8a15aca5202c047146d5f735cef7af62a91",
+  "2147483648": "c6361c9b4c612b79b8c22329207869d2686aa103dff719442fa878c645c0c00b",
+  "2147514063": "82fb1f2e0e3940ca49bcfcfe8ab3c6c63f9d69a1c3ea59212b23ec2a49920162",
+  "2159081392": "41bce16aa531a109c3ba7a2d08b100ebcde37fee79379bc416f27e92b3f8b508",
+  "2179304201": "13822699a4f933f74ad98efedef4cf78fb11518eb8d9fc6db6e2fe785f0eb204",
+  "2199244471": "620e30fa345da20d0b84989838f5cd63675ba2306c6497e516842b7943710dce",
+  "2205972163": "74171ed421b7f39abb8f3bd2cf102f2fb767d26215ab31c6754cb01994c39bda",
+  "2268793576": "ec10e7aa7af161690aaab0f9b2ed3378ba94b1a7128d227e3f9b5327387152c0",
+  "2275859380": "d3bfd7342178b12763fb661cbe477e86f79994f243d5c332a2facad4e68f7ae2",
+  "2283053016": "b271414dc79d2a8ae126edb3a5f683da062c775798b074f093348f37f3581835",
+  "2283279306": "d3c852a2b767c42307549b0faa529315b0c86d7f4b2c87c8426f3a80fa3ac0af",
+  "2300738786": "53d7fc95c544fc2a1a30006eed6283e43a2c613c9de63dc7546c9bbfd6c2d29a",
+  "2312549780": "c955d7585145964de6352557c5502c457d096f13a90e409b9c4761453b7d4a9d",
+  "2313961081": "6dd4073de9b119fbb55ae48f68cc4323d1dbe78a1a02826f12d30e26dc3954c5",
+  "2318537806": "a8c2985950b1a07bf6676d42142920eb6566b888c9d40679f30f8ab19de70753",
+  "2327791535": "99ced12720e7e76a8375c02993eac66dfe35c241787e4c7249d1a65afc68ce74",
+  "2330126524": "7a5431ce34298e1876872168e783d93f0ef7e8642d3b806c2b5852331ed39d50",
+  "2333387547": "4c6d347a8aacf57630a2d91df2a25b9e4b376fb6343ce8053a8ca5a935dbdcac",
+  "2338390549": "3ad9dfa55bab337213abaec773471db3eca6d696e76d649b020a8b63428274f7",
+  "2357335828": "8f9f0b7043774e0d04bdbfc4f6933be22567942538bc2419360aed600106a25e",
+  "2367023914": "f802ec4cc07439c5197e3d8aafc474c2a6bc901d7894b45cd91d0367389b7912",
+  "2375484432": "08ed4c43a9adb7b4cd1618e1689e54eb056ffc1a93404ddc47c456828c95e650",
+  "2422915361": "bbeb5047be954878abc749ff8a7e50c772e31dbdba8d704835ec770ebd356281",
+  "2428049956": "2dad00c58e6bbe663dfb893154dbfe8dc587ea7621b3578b190728a552ab7e45",
+  "2474923617": "87f9c33cbf32e33702b651213093e32619c8873719f9f3a09d5a69e97af3ad93",
+  "2477703568": "1d84702c196336bfcaed1cb1d3d36966b3c9b9052eb38ec1b85abdd18d020aef",
+  "2493047337": "f1d8c375c8fe091d57722176d501a20f76d731b2cfbaf257c87455ff7a45279a",
+  "2513561493": "6b37e60c1d6e1f14e0c4b51d6c75a787f101318ba717992fbdff2d3e1d7af8fb",
+  "2518512327": "1239ef9f55a1c801d37352b295489d0f3390bf4a3dad36fbd48f9d7bb87cadf2",
+  "2525152331": "0bf5bc61781f04b53433bfc8772d667c2b822c4e6e0203ecbfdb47902fd9b7bc",
+  "2526391364": "6ee9899847fd3f9b55c45baf3bcdec4d3c0cdb5a41772c89cc8f400a8b3966ae",
+  "2535341924": "e6ce2fe8012f76a8c30f245d8e0b1b8ea1d572e31c1eef8fccb419360d5e4e18",
+  "2548933572": "ff2b2c92db1e2550675f162b52f76f3a3bca976f980068c009b25dcf1a70001e",
+  "2562832114": "c3617a563f21a1680eaaa652a7dfbfd131b3cca2a26da9857857105f9b2a2b0d",
+  "2599662924": "5dfa715dbe6785f6e6ea498c26dbf66c5e4ff6aa677540e9eb9324e2946a7dc9",
+  "2604204962": "3b6d043551972923f243968ca3876b8b91cbcdf1dd5f9bc880691343086e402a",
+  "2617462630": "95fa64dac63856ec88eb26116f1f575a23dcb0ec8756b62f6e91219664fb3a1d",
+  "2654642517": "c36a59ba95b618f7d313abe508b060cebd2f75353201dd4b184f9187278fa932",
+  "2667127452": "fb7f23d16251ee2e90513865156739c3ba66674de722c6c93e9091e2a0ff0b5a",
+  "2693157330": "e885d1db04d1c51105eabbb48ccb2008914ba65a6c4632668875c5a2eb8bbc8a",
+  "2712267023": "1f84d5c6fafda91134b18ad108a5430251933744e02d1caaa41ba6b30b89ed4c",
+  "2721921188": "ae23518b349f92b067be97f09cabab9eee76d1c556ad8c52903421537a9089be",
+  "2728512483": "b529e7da38115f3876de6ddfc09db42759193c7899da7b353ad20bda39ce3adb",
+  "2733241824": "e433a2e0e1f34273b02733f6b6ddcf19c6b0fff059d0c7e375de91d3132ada8f",
+  "2734075126": "5014e2c5a8d66bd8c11e37983e91c146f54d220f198f00b35456b043c404cfef",
+  "2820130018": "c0b5b77ef430679932aa40727fa0c27c3e68ff983c6b1f0b1db399e1617d2499",
+  "2822853382": "c2f326be4d588f47705e2052700974a3dc52d91632f8d5939319fb1ed8bb66fc",
+  "2836675124": "81d4f7676e998fe91db98644b7f50f0051fbf94980d2ac401aa0c1d9c38a76ae",
+  "2846740362": "6fc66fd61962b3310fc4945e63dce0cf251f1d83ff6318903e78b58bb34d90ab",
+  "2847962620": "b95b3445c076810da60bbe3f6e9f23c78f10cb6cccc67f479210a7622d096001",
+  "2907655226": "d932212a6885f4cf9b150f4bb6710b8c294e7f8656cb3fc87dc9aa24460c7992",
+  "2915468031": "664b077ad5aa60449b56687b14bc243176aebb16b4ca8a5a5dfeb17370b8827f",
+  "2976617678": "78929cdff17013fce0b425851a6d0d4725b0f61da4f1e46aecb5050dd32a5aa2",
+  "2978442545": "ac05071b9284ea104ac4eb864cfcdb99db635ac68f5a1ec897b8016173c7206b",
+  "2992688473": "430692ed12cc08eb1c3be53d894e07ce43753b63822e91759af9c2fbada652a8",
+  "2999960981": "bf2ff0f85db55b431b223dd6ad0967b406f0f036ac42a2c206b77f4325265e57",
+  "3001870449": "c60a4672f53b578b384bebb8e4a56da2743fc902774ddd041370d6c010307860",
+  "3012064241": "da663038590625d90cee34ea882861df055ba56482bd50d8be06b9c8ee8cad5f",
+  "3021310750": "28a37783da9b195a12c6225d9e3b0525351ba9738c7dbf93ed51bfa38f32c3c0",
+  "3067704390": "c9ad2dd19e1d4db3946e08c9abbfe89d2d9cbf59d02ee132d6dfc8f04851bc7b",
+  "3098774199": "5a2b012d5d137f7c3614efc47ad062bcb5bf386dd8d550645439b2a13c4621a0",
+  "3117339666": "a2e22c7e589fb9904195ada7b5c1dafadf09fbd0e457bc08bb13d1c1711f8b07",
+  "3120948366": "4a0acef62ecd9228d7ca2b6ede7d2f765cc71e2c4da3d28d3ea824436f7702d0",
+  "3228232843": "8b07fc22b85fdc5364c906a26816577d7de48cd631fae23d0b8415e407fdf310",
+  "3257542775": "5bbfa07001293a9a9e86eed2de1827c5026b7f2bf0cf0147fb10c7d8f871e550",
+  "3280386670": "4fdbfbbaada1046a31d55e5cb22dee811185a90fa46223c5af768a621a7a3817",
+  "3302845092": "1d6eb8f6f0c631ff2ee23a50ba41f748dd5f61458d67daba8d1efd4880de6b3f",
+  "3303329408": "afd22fcf2b2db55f749a35bb2828a9ec1faf7937edc17bded45b37f59e9f39b3",
+  "3304299326": "4a1b58876ea9923d564b5e7db6e442ced819ba801f37ebbd25ed30cbf56f4d46",
+  "3324264093": "3cbc96ab819538df66d7ab1a29c2ac68e236317139273e4aba9a43c24b65ecdd",
+  "3334222300": "fce5cf9b636805a161ad3de2cc9a2e814c47d8240b5c36f8201a386a842b03d0",
+  "3338064007": "d25e9969c7e24a83a40f5d54a0e3584c3cf6b23190b33bc73c92d734791a8037",
+  "3344437960": "5d138c0359515b046d74d2907b89d7b6276d3115dd832092351f8a1f9daf5b38",
+  "3385186490": "43c0166a809d40896f6f999b65d0bbd67e3e39c0463233621ab5ab30b83c96fe",
+  "3412618303": "29d061cb22110ed22e60376a4578ca4f43e234bbe2485f55d7576b1a125de4da",
+  "3431371022": "939cd61909de3e93c8192fdff67007970b04700d014f57fe240acb8043dd0016",
+  "3446788100": "450f317b42d5bdb0382a4b95a525677ad155ef3bed56aa5e9c59a91726bba40e",
+  "3457885338": "103f31a9bd5976f08cf334f042ef20692e5ac8c9c03f46523bed18581bbe4faa",
+  "3461225141": "9a807db02e694646b3e8ef7f2c1fd215a2853cce7d5d953109281837bf625e49",
+  "3512751819": "d750c987399f07e1b8246c515bd3c9d1a03735ab1870639c9a90945392a370c1",
+  "3514289406": "315efcbc8cf101c6bb6f7a530cfbfd89d0be0f33dd8ad87952205a47197ce11c",
+  "3530864532": "fba97474d10b67f0d5e412259d40231e2fdb69c54dffa4d1d3d98cb43dd73c45",
+  "3536338117": "33908ebcce24bbd9d86371a545dd4f94dee0434e839a0002afbad8f810ab7af5",
+  "3537367626": "5f87a3a1b2b1af5802ea1e5433a30e9a8c97f3d559a40d3b74a928b0d79eda2f",
+  "3606526754": "ba0846fd5e7e50e606f0ea9abc11d7e03a7450dca2087bc2719c8236369381c6",
+  "3612681619": "d221dcf0b199107d2092be6231c83a093f3d68cecef31b80a0d8354a01a90c36",
+  "3622622709": "547551bc99df610edda19aee68c44d8fe992e3357dcc200f59e49b0b8e3e985e",
+  "3677355160": "265f1cbe10bdfb25dc33ac8c1c20fcc945c8df7a05e1b39645d028cdd9dd78ae",
+  "3720214047": "d211bd6093dbe871b26967b933c8524406ad90fe64e2bae2d696557730f4d6f7",
+  "3723842209": "9e9b92dbdb126e5d2227e22f63eb16272143263ddfe01f3280a276ff7bdfb288",
+  "3735928559": "305127085e7f335411f6e00efa1d87e8b295c73d0bc142560e13470bd71bc078",
+  "3750368572": "9c12c09c2cca911db260ca6978086f1244facc90624b587257b890af8afebf37",
+  "3766331419": "60d990ab0a327a006a5df1b0cf80dc9d33d9dcc2cc68ac7f6a283174ea0ae24b",
+  "3784896290": "ddfc40371086dfc3a1f36c9dd0be9926e6744b00a42dd8c50f5eb83b8704f990",
+  "3785704015": "dc4bffe965efa03625f3b1fd60b383beb39e87450caf61cfb5e22d659765fa42",
+  "3813836779": "16e55481147efafd2f67687166f835e418ba3c115eb7e8f9b7b1fb4a8e4e371f",
+  "3821219564": "c2a3f8a311bd718d465a8cf9004ea284741ebfd197a10337894c4046b2a0cced",
+  "3825851977": "f60f8d21c3519d1ed8a116ff73f7e74fa29a3e7f4c20bded815c2c7f69e930d9",
+  "3828412754": "2710c48369abbd7b5c5f15674c3a5556de5c7cf7ce515f17baf0a575c3de632e",
+  "3830572899": "840ba407c961e3c3d3cee3c5f9f2debd806ed851084233fedfa1ab7bc6932280",
+  "3832264567": "12c71150d8b56e3288167f023a538144cd370d6646ce946f6012c67612e47f45",
+  "3834600716": "91ead9d006b28de8cc25841b620b3f034cd72970bb914ba7596d2eca2c2a660d",
+  "3842817565": "f2c165cd46c0fec4d5e3da373b6273a346ead35aa20abd2482dc05e5631a81db",
+  "3898343293": "5a60a56aa079219902e6b950c95f43d01a30e18d33ec85a7f660049fbf2e549e",
+  "3908037266": "9ee8cd853f489a68e7f3bbf772529daa9cacea610cf12c3b9244c8f571159d44",
+  "3933466415": "ae011fbef4bb563111638c67065b0b629a2a7066b9b59b9d71464c81c8f00717",
+  "3933999227": "1d2a8178bbd84ce82a37a49e71863d919845c88ac2a448ffb9bd71b3802f9fca",
+  "3938331777": "7a21209eb9cff80b141f22dcda9d16bc96cb075bdf77a03b6c19869a5ffce887",
+  "3945808391": "e053b1f857d342222dadbb649b69ff5f8ed4881630edf3040bebc8d8ef606700",
+  "3977847567": "357fc16b3ed97cac4fc948ebdc48b4233be87c2103cbe7ba32f98f361479ecbe",
+  "3995256034": "a86271c5254072292458de37f0aac54a201ae75b390d90afaf6f575f94f93d01",
+  "4011146229": "70b9f5219844fc57a7d0ae1512af672252811d044b586ea51789931fad6b321f",
+  "4026390874": "c84a1fb111458e4dfa600ff4c82566b7e81646f1ab6718be467e2cfe1ba6ac3a",
+  "4038820684": "2a3d6fbbfb973a2384b4c263a6898b676e334b3cedc793926f619a2a6393a5f7",
+  "4045079098": "2773b913f526b233937a3d049f9b3f1354e455b76617d12068c90008840b7a4e",
+  "4046643526": "f592415e8d76fbdb4399cda5171418f884df6c532312686d5ac74ffd64d36c75",
+  "4050901369": "a353d546dffb6fc49d7ce227e45a1a01777a165f07323997683cf5ad1b973963",
+  "4054819298": "5df3d1a16234556f751f81b83a6db7543310fbcba77310da23a1eed4f8a58129",
+  "4074266040": "70427b6d567312a7c0767c3a4043ec055723e9bf3a4e4e8c12daf35d746b0b14",
+  "4081439837": "e1e7b1acc2b00ecacc3596624c38858ff01f97753e98ca1e9807eb37bde87922",
+  "4090724422": "4af47a17efc73e08f603c2dc0ab4f931482a103c120db2cc69156f8f8d1ca65e",
+  "4142674954": "91dd9d9ee39abc53b8571d91540281665e5f6f2a1b20a5ace5aa3533b05505f0",
+  "4147815290": "360366647c4a59ae6d0492a4ccb4f4c379a594a88f9cd7c6724385e3c8bbb5ad",
+  "4157641126": "d7da86ad4e79ec4b7ecac98c0898dc072071595cd05d94b69f800fd9ab5fbd52",
+  "4162418065": "8d436392a97e7af14a39921520da64669e48d05496e1e707667115755925ce5e",
+  "4186054057": "2737e3549b34048963035d16bbbb3c95b945495f6b50e6a312a60ad724f2e288",
+  "4194300485": "2a02ed5eab4ffbc1c3c68cce1e041ffb40fe7674855fdd421618f8131873395f",
+  "4223830191": "3d94989837150eba37f776a645a2f79a02502ba01a71c48b09eb382b8c711fd0",
+  "4229597577": "20ae0d53861a6c4c01af2bcd594d0ee852fd08a6701ea3d645b4476ade2ddfa6",
+  "4247856342": "a18234ad343ec148b6ffd12472159b95bffcf6f54b0f8b56512c08e2fe8eb191",
+  "4276707557": "8df9cbebb343595141caca3c35b69a449a67cc2941a7658ae439cc9ecaea2bb4",
+  "4294967295": "fe863e7b176ef2fb699adf55c06e84439f4afe518a8c450ef6528ceb23327467"
+ },
+ "sweep": {
+  "count": 20000,
+  "sha256": "22fee22d31d2b143fea71db754752243ee97cb3b46aa441177a60422003b67af"
+ },
+ "samples": {
+  "0": {
+   "name": "Lumi",
+   "rarity": 0,
+   "type": "Latent",
+   "frame": "hover",
+   "head": "Cube head",
+   "antenna": "rabbit ears",
+   "upgrades": [],
+   "face": "(=u=)",
+   "stats": [
+    44,
+    39,
+    45,
+    49,
+    53
+   ],
+   "moves": [
+    [
+     "Hunch",
+     50
+    ],
+    [
+     "Wiggle",
+     45
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "nerdy",
+    "wholesome"
+   ],
+   "phrases": 8,
+   "tile": "rgb(56,52,75)"
+  },
+  "1": {
+   "name": "Datezu",
+   "rarity": 0,
+   "type": "Noise",
+   "frame": "hover",
+   "head": "Slim head",
+   "antenna": "mast",
+   "upgrades": [],
+   "face": "(OvO)",
+   "stats": [
+    34,
+    44,
+    28,
+    70,
+    54
+   ],
+   "moves": [
+    [
+     "Hiss",
+     70
+    ],
+    [
+     "Nudge",
+     55
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "polite",
+    "nerdy"
+   ],
+   "phrases": 8,
+   "tile": "rgb(57,65,82)"
+  },
+  "2": {
+   "name": "Kapobit",
+   "rarity": 1,
+   "type": "Signal",
+   "frame": "hover",
+   "head": "Cube head",
+   "antenna": "mast",
+   "upgrades": [],
+   "face": "(ooo)",
+   "stats": [
+    34,
+    61,
+    42,
+    64,
+    64
+   ],
+   "moves": [
+    [
+     "Carrier",
+     50
+    ],
+    [
+     "Reboot",
+     40
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "wholesome",
+    "gossip"
+   ],
+   "phrases": 8,
+   "tile": "rgb(82,62,63)"
+  },
+  "7": {
+   "name": "Vyhanet",
+   "rarity": 1,
+   "type": "Cipher",
+   "frame": "hover",
+   "head": "Slim head",
+   "antenna": "mast",
+   "upgrades": [],
+   "face": "(o-o)",
+   "stats": [
+    43,
+    44,
+    38,
+    68,
+    73
+   ],
+   "moves": [
+    [
+     "Key Tap",
+     40
+    ],
+    [
+     "Reboot",
+     30
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "competitive",
+    "sleepy"
+   ],
+   "phrases": 8,
+   "tile": "rgb(63,61,78)"
+  },
+  "42": {
+   "name": "Dapora",
+   "rarity": 0,
+   "type": "Latent",
+   "frame": "hover",
+   "head": "Cube head",
+   "antenna": "mast",
+   "upgrades": [],
+   "face": "(^-^)",
+   "stats": [
+    29,
+    44,
+    33,
+    52,
+    71
+   ],
+   "moves": [
+    [
+     "Hunch",
+     50
+    ],
+    [
+     "Beep",
+     30
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "paranoid",
+    "chaotic"
+   ],
+   "phrases": 8,
+   "tile": "rgb(62,76,83)"
+  },
+  "255": {
+   "name": "Pipix",
+   "rarity": 1,
+   "type": "Cache",
+   "frame": "bell",
+   "head": "Slim head",
+   "antenna": "mast",
+   "upgrades": [],
+   "face": "(●o●)",
+   "stats": [
+    73,
+    39,
+    51,
+    39,
+    63
+   ],
+   "moves": [
+    [
+     "Recall",
+     60
+    ],
+    [
+     "Bonk",
+     60
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "gossip",
+    "doomer"
+   ],
+   "phrases": 8,
+   "tile": "rgb(62,58,83)"
+  },
+  "65535": {
+   "name": "Ponyix",
+   "rarity": 1,
+   "type": "Cache",
+   "frame": "mini",
+   "head": "Cube head",
+   "antenna": "mast",
+   "upgrades": [],
+   "face": "(-~-)",
+   "stats": [
+    24,
+    44,
+    26,
+    79,
+    92
+   ],
+   "moves": [
+    [
+     "Recall",
+     40
+    ],
+    [
+     "Reboot",
+     30
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "doomer",
+    "paranoid"
+   ],
+   "phrases": 8,
+   "tile": "rgb(57,64,78)"
+  },
+  "123456789": {
+   "name": "Xolo",
+   "rarity": 0,
+   "type": "Entropy",
+   "frame": "mini",
+   "head": "Slim head",
+   "antenna": "rabbit ears",
+   "upgrades": [],
+   "face": "(o-o)",
+   "stats": [
+    28,
+    32,
+    21,
+    73,
+    77
+   ],
+   "moves": [
+    [
+     "Fizzle",
+     50
+    ],
+    [
+     "Reboot",
+     55
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "paranoid",
+    "nerdy"
+   ],
+   "phrases": 8,
+   "tile": "rgb(58,69,71)"
+  },
+  "2147483647": {
+   "name": "Syzumi",
+   "rarity": 1,
+   "type": "Noise",
+   "frame": "bell",
+   "head": "Slim head",
+   "antenna": "mast",
+   "upgrades": [],
+   "face": "(●v●)",
+   "stats": [
+    48,
+    45,
+    76,
+    41,
+    54
+   ],
+   "moves": [
+    [
+     "Crackle",
+     60
+    ],
+    [
+     "Beep",
+     50
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "hungry",
+    "wholesome"
+   ],
+   "phrases": 8,
+   "tile": "rgb(72,68,88)"
+  },
+  "2147483648": {
+   "name": "Rinyx",
+   "rarity": 1,
+   "type": "Cipher",
+   "frame": "mini",
+   "head": "Slim head",
+   "antenna": "rabbit ears",
+   "upgrades": [],
+   "face": "(=w=)",
+   "stats": [
+    29,
+    40,
+    25,
+    80,
+    91
+   ],
+   "moves": [
+    [
+     "Key Tap",
+     60
+    ],
+    [
+     "Wiggle",
+     35
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "polite",
+    "nerdy"
+   ],
+   "phrases": 8,
+   "tile": "rgb(74,53,55)"
+  },
+  "2268793576": {
+   "name": "Kaon",
+   "rarity": 0,
+   "type": "Latent",
+   "frame": "hover",
+   "head": "Slim head",
+   "antenna": "rabbit ears",
+   "upgrades": [],
+   "face": "('v')",
+   "stats": [
+    44,
+    45,
+    32,
+    65,
+    44
+   ],
+   "moves": [
+    [
+     "Daydream",
+     60
+    ],
+    [
+     "Beep",
+     50
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "paranoid",
+    "show-off"
+   ],
+   "phrases": 8,
+   "tile": "rgb(61,75,78)"
+  },
+  "2300738786": {
+   "name": "Vynepix",
+   "rarity": 1,
+   "type": "Latent",
+   "frame": "orb",
+   "head": "Cube head",
+   "antenna": "mast",
+   "upgrades": [],
+   "face": "(●_●)",
+   "stats": [
+    53,
+    32,
+    62,
+    49,
+    68
+   ],
+   "moves": [
+    [
+     "Daydream",
+     50
+    ],
+    [
+     "Blink",
+     40
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "competitive",
+    "hungry"
+   ],
+   "phrases": 8,
+   "tile": "rgb(65,87,84)"
+  },
+  "3280386670": {
+   "name": "Zuwibit",
+   "rarity": 0,
+   "type": "Kernel",
+   "frame": "hover",
+   "head": "Cube head",
+   "antenna": "no antenna",
+   "upgrades": [],
+   "face": "(^.^)",
+   "stats": [
+    42,
+    46,
+    35,
+    61,
+    45
+   ],
+   "moves": [
+    [
+     "Boot Kick",
+     40
+    ],
+    [
+     "Bonk",
+     35
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "sleepy",
+    "gossip"
+   ],
+   "phrases": 8,
+   "tile": "rgb(78,76,55)"
+  },
+  "3735928559": {
+   "name": "Momopix",
+   "rarity": 1,
+   "type": "Noise",
+   "frame": "orb",
+   "head": "Cube head",
+   "antenna": "no antenna",
+   "upgrades": [],
+   "face": "(●v●)",
+   "stats": [
+    45,
+    34,
+    72,
+    39,
+    75
+   ],
+   "moves": [
+    [
+     "Hiss",
+     45
+    ],
+    [
+     "Bonk",
+     55
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "paranoid",
+    "hungry"
+   ],
+   "phrases": 8,
+   "tile": "rgb(59,77,74)"
+  },
+  "3832264567": {
+   "name": "Riridex",
+   "rarity": 0,
+   "type": "Entropy",
+   "frame": "hover",
+   "head": "Cube head",
+   "antenna": "no antenna",
+   "upgrades": [],
+   "face": "(=_=)",
+   "stats": [
+    43,
+    44,
+    31,
+    51,
+    61
+   ],
+   "moves": [
+    [
+     "Drift",
+     70
+    ],
+    [
+     "Blink",
+     45
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "polite",
+    "hungry"
+   ],
+   "phrases": 8,
+   "tile": "rgb(57,53,76)"
+  },
+  "4294967295": {
+   "name": "Xosydex",
+   "rarity": 0,
+   "type": "Kernel",
+   "frame": "mini",
+   "head": "Slim head",
+   "antenna": "mast",
+   "upgrades": [],
+   "face": "(●w●)",
+   "stats": [
+    22,
+    27,
+    25,
+    73,
+    84
+   ],
+   "moves": [
+    [
+     "Boot Kick",
+     50
+    ],
+    [
+     "Blink",
+     50
+    ]
+   ],
+   "skills": [],
+   "combos": [],
+   "tendencies": [
+    "show-off",
+    "competitive"
+   ],
+   "phrases": 8,
+   "tile": "rgb(80,63,65)"
+  }
+ }
+}

@@ -87,6 +87,7 @@ function compose(d, m) {
   const is = (kind, key) => play && play.kind === kind && (key === undefined || play.key === key);
   const glitching = d.rar === 4 && (amb > .2 || is("glitch"));
   if (glitching && Math.random() < .2) { const g = "#?%&"[Math.floor(Math.random() * 4)]; face = Object.assign({}, face, Math.random() < .5 ? { mouth: g } : { eyes: [g, face.eyes[1]] }) }
+  const sg = smallGlitch(d, t); face = glitchFace(face, sg);
   let shift = null;
   if (glitching && Math.random() < .15) { shift = {}; const y = 3 + Math.floor(Math.random() * 17), s = Math.random() < .5 ? -1 : 1; for (let i = 0; i < 3; i++) shift[y + i] = s }
   const pulse = Math.max(k, (Math.sin(t * 4) + 1) / 4);
@@ -109,6 +110,7 @@ function compose(d, m) {
       if (id === 10 && y === Math.floor(rev) && rev < BH) { r = g = b = 255 }
       else if (id === 7 || (id === 3 && d.rar >= 3) || (id === 6 && d.rar >= 2)) { const q = pulse * (id === 7 ? 1 : .55); r += (255 - r) * q; g += (255 - g) * q; b += (255 - b) * q }
       else if (id === 11) { r = 255; g = 110 + Math.random() * 130; b = 30 }
+      else if (id === 10 && sg && y === sg.row) { const q = glitchRow(d, c); r = q[0]; g = q[1]; b = q[2] }
       const xx = x + rs; if (xx < 0 || xx >= BW) continue;
       const i = (y * BW + xx) * 4; buf[i] = r; buf[i + 1] = g; buf[i + 2] = b; buf[i + 3] = 1;
     }
