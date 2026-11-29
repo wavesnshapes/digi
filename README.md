@@ -38,9 +38,21 @@ The plugin does still install, and floating should work in Claude Code's fullscr
 
 More on the plugin: [plugins/digi/README.md](plugins/digi/README.md).
 
+## Free digis and spawned digis
+
+Every companion here is free. With nobody signed in to digi.directory it shows a free digi: basic layers, Common to Rare, at the AI stage. It makes no network request at all. Each companion has a "What a spawned digi unlocks" view that says what spawning adds. Spawning is not open yet.
+
 ## Source
 
 The code in `plugins/digi/hooks` and `opencode` is generated. Edit the files in `src`, then run `node build.mjs`. `src/app.html` is the desktop app itself, and the OpenCode Desktop part is built from it.
+
+## Tests
+
+    npm test                                        # golden vectors, free tier rules, the OpenCode terminal plugin in a test rig
+    NODE_PATH=$(npm root -g) npm run e2e            # the app page and the OpenCode Desktop build in Chromium (needs Playwright)
+    claude plugin validate plugins/digi && claude plugin test plugins/digi
+
+What has and has not been run in a real host is in [TESTING.md](TESTING.md). Changes per version are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Contract
 

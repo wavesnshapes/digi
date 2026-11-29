@@ -37,12 +37,12 @@ export function serve(app, port) {
 
 if (import.meta.url === new URL(process.argv[1], 'file:').href) {
   const port = Number(process.env.PORT || 8787);
-  const { RPC_URL, DIGI_CONTRACT, CHAIN_ID = '31337', DEPLOY_BLOCK = '0', ADMIN_TOKEN = '', SPAWN_PAGE = '' } = process.env;
+  const { RPC_URL, DIGI_CONTRACT, CHAIN_ID = '31337', DEPLOY_BLOCK = '0', ADMIN_TOKEN = '' } = process.env;
   if (!RPC_URL || !DIGI_CONTRACT) { console.error('Set RPC_URL and DIGI_CONTRACT.'); process.exit(1); }
   const app = createApp({
     db: await sqliteDatabase(process.env.DB_PATH || 'dev.sqlite'),
     chain: new RpcChain({ rpcUrl: RPC_URL, contract: DIGI_CONTRACT }),
-    config: { domain: 'localhost:' + port, origin: 'http://localhost:' + port, chainId: Number(CHAIN_ID), deployBlock: Number(DEPLOY_BLOCK), adminToken: ADMIN_TOKEN, ipHeader: 'x-forwarded-for', spawnPage: SPAWN_PAGE === '1' },
+    config: { domain: 'localhost:' + port, origin: 'http://localhost:' + port, chainId: Number(CHAIN_ID), deployBlock: Number(DEPLOY_BLOCK), adminToken: ADMIN_TOKEN, ipHeader: 'x-forwarded-for' },
   });
   await serve(app, port);
   setInterval(() => app.scheduled().catch(() => {}), 60_000);

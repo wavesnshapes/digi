@@ -8,7 +8,7 @@ const SEED = 123456789
 function world(on: any, saved: Record<string, unknown> = {}, surfaces: string[] = ['terminal']) {
   const clock = mock.clock(on, { now: 1_000_000 })
   const kept: Record<string, any> = { cfg: { seed: SEED, ...saved } }
-  const opened: any[] = []
+  const opened: any[] = [], asked: any[] = [], net: any[] = []
   on('store.get', (_$: unknown, e: any) => ({ value: kept[e.key] }))
   on('store.set', (_$: unknown, e: any) => { kept[e.key] = JSON.parse(JSON.stringify(e.value)); return { value: undefined } })
   on('session.start', (_$: unknown, e: any) => ({ cwd: e.cwd }))
@@ -18,8 +18,10 @@ function world(on: any, saved: Record<string, unknown> = {}, surfaces: string[] 
   on('ui.open', (_$: unknown, e: any) => { opened.push(e); return { value: { isPlaced: true } } })
   on('ui.close', () => ({ value: undefined }))
   on('command.register', () => ({ value: undefined }))
-  on('model.complete', () => ({ value: { isAnswered: true, text: 'nice try. i saw that', usage: {} } }))
-  return { clock, kept, opened }
+  on('model.complete', (_$: unknown, e: any) => { asked.push(e); return { value: { isAnswered: true, text: 'nice try. i saw that', usage: {} } } })
+  // anything the plugin sends to the network lands here, and nowhere else
+  on('http.fetch', (_$: unknown, e: any) => { net.push(e); return { value: { status: 503, ok: false, headers: {}, text: '' } } })
+  return { clock, kept, opened, asked, net }
 }
 
 describe('digi', () => {
@@ -115,6 +117,49 @@ describe('digi', () => {
     expect(used).toBeGreaterThan(0)
     expect(svg.split('<g clip-path="url(#scr)"><g filter="url(#crt)">').length - 1).toBe(used)
     await ui.press({ key: 'poke' })
+    await ui.unmount()
+  })
+
+  test('with nobody signed in it is a free digi at the AI stage', async ($, on) => {
+    const { asked, clock } = world(on)
+    await $.session.start({ cwd: '/work' } as never)
+    await $.command.run({ command: 'digi', args: 'talk' } as never)
+    await clock.advance(50)
+    expect(asked.length).toBe(1)
+    const system = JSON.stringify(asked[0])
+    expect(system).toContain('You are a free digi')
+    expect(system).toContain('STAGE: AI.')
+    expect(system).not.toContain('meatbag')
+    const made: any = await $.command.run({ command: 'digi', args: 'new' } as never)
+    expect(made.text).toMatch(/a Free (Common|Uncommon|Rare) /)
+  })
+
+  test('it says what a spawned digi unlocks, in the command and in the pane', async ($, on) => {
+    world(on, {}, ['desktop'])
+    await $.session.start({ cwd: '/work' } as never)
+    const out: any = await $.command.run({ command: 'digi', args: 'unlocks' } as never)
+    expect(out.text).toContain('AGI')
+    expect(out.text).toContain('digi.directory')
+    await $.command.run({ command: 'digi', args: '' } as never)
+    const ui = await $.ui.mount({ plugin: 'digi', surface: 'desktop', component: 'Pane', requestId: 'digi', props: PANE as never })
+    expect(JSON.stringify(await ui.drawn())).not.toContain('Ethereum')
+    await ui.press({ key: 'unlocks' })
+    await ui.unmount()
+    // the world above swallows redraws, so look at a fresh drawing of the pane
+    const again = await $.ui.mount({ plugin: 'digi', surface: 'desktop', component: 'Pane', requestId: 'digi', props: PANE as never })
+    expect(JSON.stringify(await again.drawn())).toContain('Ethereum')
+    await again.unmount()
+  })
+
+  test('with nobody signed in a whole session makes no network request', async ($, on) => {
+    const { clock, net } = world(on)
+    await $.session.start({ cwd: '/work' } as never)
+    const ui = await $.ui.mount({ plugin: 'digi', surface: 'terminal', component: 'BesidePrompt', props: CELL as never })
+    await ui.resize({ columns: 100, rows: 30, in: 'digi' })
+    for (let i = 0; i < 7; i++) { await ui.post({ t: 'poke' }); await clock.advance(400) }
+    for (const args of ['talk', 'move', 'new', 'unlocks', 'hide', 'show', 'debug', '']) await $.command.run({ command: 'digi', args } as never)
+    for (let i = 0; i < 400; i++) await clock.advance(1000)
+    expect(net.length).toBe(0)
     await ui.unmount()
   })
 })

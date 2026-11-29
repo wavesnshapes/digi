@@ -10,16 +10,18 @@
   },
   "scripts": {
     "test": "node --test --disable-warning=ExperimentalWarning \"test/*.test.js\"",
-    "e2e": "node --disable-warning=ExperimentalWarning test/e2e.mjs",
-    "test:worker": "node --disable-warning=ExperimentalWarning test/workerd.mjs",
-    "dev": "node --disable-warning=ExperimentalWarning src/server.mjs",
-    "e2e:spawn": "node --disable-warning=ExperimentalWarning test/spawn-e2e.mjs"
+    "e2e": "node --disable-warning=ExperimentalWarning test/e2e.mjs && node --disable-warning=ExperimentalWarning test/e2e-spawn.mjs",
+    "test:worker": "node --disable-warning=ExperimentalWarning test/workerd.mjs && node --disable-warning=ExperimentalWarning test/workerd-signers.mjs",
+    "test:chain": "node --test --disable-warning=ExperimentalWarning test/chain.mjs",
+    "dev": "node --disable-warning=ExperimentalWarning src/server.mjs"
   },
   "dependencies": {
     "@noble/curves": "1.9.7",
     "@noble/hashes": "1.8.0"
   },
   "devDependencies": {
+    "@foundry-rs/anvil": "^1.7.1",
+    "solc": "^0.8.28",
     "wrangler": "^4.169.1"
   }
 }

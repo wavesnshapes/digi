@@ -1,7 +1,7 @@
 // digi.directory service. One request handler, built from a database, a chain reader and a config.
 // See ../API.md for the contract and ../THREAT-MODEL.md for what this must never do.
 import { checkMessage, buildMessage } from './siwe.js';
-import { personalHash, recoverAddress, checksumAddress, ZERO_ADDRESS } from './eth.js';
+import { personalHash, recoverAddress, checksumAddress, selector, ZERO_ADDRESS } from './eth.js';
 
 export const STAGES = ['AI', 'AGI', 'ASI'];
 export const PLATFORMS = ['claude-desktop', 'claude-code', 'opencode-desktop', 'opencode-terminal'];
@@ -20,7 +20,9 @@ export const DEFAULTS = {
   ownershipMaxAge: 60, logChunk: 2000, maxChunksPerSync: 10, reorgDepth: 12,
   maxPassesPerAccount: 20, maxReportTokens: 1e9,
   adminToken: '', ipHeader: 'cf-connecting-ip',
-  spawnPage: false, // the testnet spawn page. Off unless the host turns it on, and never on for mainnet
+  contract: '',
+  // Card spawn through Stripe. Off unless a Stripe client is passed in and a price is set.
+  cardUnitAmount: 0, cardCurrency: 'usd', cardMaxQuantity: 5,
 };
 
 class HttpError extends Error {
@@ -69,7 +71,7 @@ async function readBody(request, shape) {
 }
 
 // onError gets internal failures (chain unreachable, database errors) for the host's log. Never request bodies.
-export function createApp({ db, chain, config: given = {}, now = () => Date.now(), onError = () => {} }) {
+export function createApp({ db, chain, stripe = null, config: given = {}, now = () => Date.now(), onError = () => {} }) {
   const cfg = { ...DEFAULTS, ...given };
   const sec = () => Math.floor(now() / 1000);
 
@@ -380,13 +382,52 @@ export function createApp({ db, chain, config: given = {}, now = () => Date.now(
       return { token_id, stage: g.stage, total: g.total, today: { counted: d ? d.counted : 0, cap: st.daily_cap }, duplicate: fresh.changes !== 1, settings: publicSettings(st) };
     },
 
-    // --- what the pages need to know about this site. Public, nothing secret, nothing about the caller ---
-    // spawn_page is the switch for the testnet spawn page. It cannot be on for Ethereum mainnet: no spawn there
-    // before an independent audit.
-    'GET /site': async () => ({
-      chain_id: cfg.chainId, contract: chain.contract || ZERO_ADDRESS,
-      spawn_page: !!cfg.spawnPage && cfg.chainId !== 1 && !!chain.contract && chain.contract !== ZERO_ADDRESS,
-    }),
+    // --- spawning. The wallet path is a transaction the buyer sends from the spawn page: this service only describes it.
+    'GET /spawn/info': async (request) => {
+      await limit('info:' + ip(request), 60, 60);
+      let st; try { st = await chain.spawnState(); } catch (e) { onError('spawn', e); fail(503, 'chain_unreachable', 'I could not reach Ethereum just now.'); }
+      const cardOn = Boolean(stripe && cfg.cardUnitAmount > 0);
+      const cardMax = Math.min(cfg.cardMaxQuantity, st.maxPerTx, st.cardAllowance, Math.max(0, st.remaining));
+      return {
+        chain_id: cfg.chainId, contract: cfg.contract, open: st.open, price_wei: st.price.toString(), remaining: Math.max(0, st.remaining), max_per_tx: st.maxPerTx,
+        call: { spawn: '0x' + selector('spawn(uint256)'), balance_of: '0x' + selector('balanceOf(address)') },
+        card: { enabled: cardOn, available: cardOn && st.open && cardMax > 0, test_mode: Boolean(stripe && stripe.testMode), unit_amount: cfg.cardUnitAmount, currency: cfg.cardCurrency, max_quantity: Math.max(0, cardMax), hold_seconds: st.cardHold },
+      };
+    },
+    // Card spawn: the signed-in owner is sent to Stripe's checkout page. The digi goes to the wallet they signed in with.
+    'POST /checkout': async (request) => {
+      sameOrigin(request);
+      const s = await session(request);
+      await limit('checkout:' + s.accountId, 5, 600);
+      const { quantity } = await readBody(request, { quantity: is.int(1, 255) });
+      if (!stripe || !(cfg.cardUnitAmount > 0)) fail(503, 'card_off', 'Card spawn is not available.');
+      let st; try { st = await chain.spawnState(); } catch (e) { onError('spawn', e); fail(503, 'chain_unreachable', 'I could not reach Ethereum just now. Nothing was charged.'); }
+      if (!st.open) fail(409, 'spawn_closed', 'Spawning is closed right now.');
+      if (quantity > Math.min(cfg.cardMaxQuantity, st.maxPerTx)) fail(400, 'bad_field', 'That is more digis than one checkout allows.');
+      if (quantity > st.remaining) fail(409, 'sold_out', 'Not enough digis left.');
+      if (quantity > st.cardAllowance) fail(409, 'card_paused', 'Card spawn is paused for a moment. Try again later, or spawn with a wallet.');
+      const wallet = await db.first('SELECT address FROM wallets WHERE account_id = ? ORDER BY created_at LIMIT 1', s.accountId);
+      let made;
+      try {
+        made = await stripe.checkoutSession({ address: checksumAddress(wallet.address), quantity, unitAmount: cfg.cardUnitAmount, currency: cfg.cardCurrency,
+          successUrl: cfg.origin + '/account/?paid=1', cancelUrl: cfg.origin + '/spawn/', expiresAt: sec() + 31 * 60 });
+      } catch (e) { onError('stripe', e); fail(502, 'stripe_failed', 'The card checkout could not be started. Nothing was charged.'); }
+      await db.run('INSERT INTO card_orders (stripe_session, account_id, address, quantity, unit_amount, currency, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        made.id, s.accountId, wallet.address, quantity, cfg.cardUnitAmount, cfg.cardCurrency, sec());
+      return { url: made.url };
+    },
+    // Deletes the account and everything tied to it. The wallet and its digis are untouched: they were never here.
+    'POST /me/delete': async (request) => {
+      sameOrigin(request);
+      const s = await session(request);
+      const { confirm } = await readBody(request, { confirm: (v) => v === 'delete my account' });
+      void confirm;
+      for (const t of ['sessions', 'passes', 'growth', 'growth_daily', 'wallets']) await db.run(`DELETE FROM ${t} WHERE account_id = ?`, s.accountId);
+      await db.run("DELETE FROM pairings WHERE account_id = ?", s.accountId);
+      await db.run('UPDATE card_orders SET account_id = NULL WHERE account_id = ?', s.accountId);
+      await db.run('DELETE FROM accounts WHERE id = ?', s.accountId);
+      return { body: { ok: true }, headers: { 'set-cookie': `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } };
+    },
 
     // --- growth settings: public to read, with their dated change log ---
     'GET /growth/settings': async () => {

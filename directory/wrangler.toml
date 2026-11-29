@@ -1,6 +1,7 @@
 # Staging config for the digi.directory service. Nothing here is deployed until Onur says so.
 # Fill in the D1 id, the contract address and the deploy block once they exist.
-# Secrets (set with `wrangler secret put`, never committed): RPC_URL, ADMIN_TOKEN.
+# Secrets (set with `wrangler secret put`, never committed): RPC_URL, ADMIN_TOKEN, and for card spawn STRIPE_KEY
+# (test mode only: a live key is refused until legal review).
 name = "digi-directory-staging"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
@@ -24,5 +25,6 @@ SITE_ORIGIN = "https://REPLACE_WITH_STAGING_HOST"
 CHAIN_ID = "11155111"
 DIGI_CONTRACT = "0x0000000000000000000000000000000000000000"
 DEPLOY_BLOCK = "0"
-# "1" turns on the testnet spawn page at /spawn/. It stays off on mainnet whatever this says.
-SPAWN_PAGE = "0"
+CARD_UNIT_AMOUNT = "0"
+CARD_CURRENCY = "usd"
+CARD_MAX_QUANTITY = "5"

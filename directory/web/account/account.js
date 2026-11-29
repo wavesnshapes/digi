@@ -50,22 +50,7 @@
     $('signedOut').hidden = true; $('signedIn').hidden = false; $('who').hidden = false;
     const a = me.addresses[0]; $('addr').textContent = a.slice(0, 6) + '...' + a.slice(-4);
     await Promise.all([loadDigis(), loadPasses()]);
-    // the testnet spawn page is linked only while the service has it switched on
-    api('GET', '/site').then((s) => { $('spawnLink').hidden = !s.spawn_page; }, () => {});
     if (location.hash === '#pair') $('code').focus();
-  }
-  // The digi itself, drawn from its seed by the same generator every companion uses (digi.js, built from src/).
-  // A token from a generator version this page does not carry is listed without a picture rather than drawn wrong.
-  function portrait(d) {
-    try {
-      if (typeof makeDigi !== 'function' || d.generator_version !== GEN_VERSION) return null;
-      const digi = makeDigi(Number(d.seed) >>> 0);
-      const canvas = el('canvas', { className: 'portrait', width: 144, height: 144 });
-      canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', digi.name + ', a screen-headed entity with the face ' + digi.faceText);
-      const draw = () => { const c = canvas.getContext('2d'); c.clearRect(0, 0, 144, 144); paint(c, digi, { cell: 6, ox: 0, oy: 0, ab: 0 }); };
-      draw(); if (document.fonts && document.fonts.load) document.fonts.load('32px DotGothic16', digi.faceText).then(draw, () => {});
-      return { canvas, name: digi.name, kind: RARITY[digi.rar] + ' ' + digi.type + ' type' };
-    } catch { return null; }
   }
   async function loadDigis() {
     const { digis, stale } = await api('GET', '/me/digis');
@@ -74,12 +59,27 @@
       const seedHex = Number(d.seed).toString(16).padStart(8, '0');
       const stages = el('ul', { className: 'stages' }, Object.entries(d.growth).map(([p, g]) =>
         el('li', {}, [NAMES[p] || p, ': ', el('b', { textContent: g.stage }), ' (' + g.total.toLocaleString('en') + ' tokens)'])));
-      const digi = portrait(d);
-      const title = 'digi #' + d.token_id + (digi ? ' ' + digi.name : '');
-      return el('li', {}, [el('div', { className: 'who' }, [...(digi ? [digi.canvas] : []), el('div', {}, [el('div', { className: 'name', textContent: title }),
-        ...(digi ? [el('div', { className: 'small', textContent: digi.kind })] : []), stages])]),
+      // the frozen generator tells us who this digi is from its seed alone, right here in the browser
+      let title = 'digi #' + d.token_id, picture = [];
+      try {
+        const g = makeDigi(Number(d.seed)); title = g.name + ' #' + d.token_id + ', ' + RARITY[g.rar] + ' ' + g.type;
+        // and draws it, with the same drawing code as the public page. Only for the generator version this page carries
+        if (d.generator_version === GEN_VERSION) {
+          const canvas = el('canvas', { className: 'portrait', width: 144, height: 144 });
+          canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', g.name + ', a screen-headed entity with the face ' + g.faceText);
+          const draw = () => { const c = canvas.getContext('2d'); c.clearRect(0, 0, 144, 144); paint(c, g, { cell: 6, ox: 0, oy: 0, ab: 0 }); };
+          draw(); if (document.fonts && document.fonts.load) document.fonts.load('32px DotGothic16', g.faceText).then(draw, () => {});
+          picture = [canvas];
+        }
+      } catch { /* unknown generator: the number will do */ }
+      return el('li', {}, [el('div', { className: 'who' }, [...picture, el('div', {}, [el('div', { className: 'name', textContent: title }), stages])]),
         el('a', { className: 'home', href: '/#digi-' + seedHex, textContent: 'See it' })]);
     }));
+    if (new URLSearchParams(location.search).has('paid')) {
+      $('paid').hidden = false;
+      if (!loadDigis.again) { loadDigis.again = 0; }
+      if (loadDigis.again++ < 12) setTimeout(() => loadDigis().catch(() => {}), 10000);
+    }
   }
   async function loadPasses() {
     const { passes } = await api('GET', '/passes');
@@ -109,6 +109,8 @@
   };
   $('approve').addEventListener('click', decide('approve'));
   $('deny').addEventListener('click', decide('deny'));
+  $('del').addEventListener('click', () => { $('delYes').hidden = false; $('delYes').focus(); });
+  $('delYes').addEventListener('click', async () => { try { await api('POST', '/me/delete', { confirm: 'delete my account' }); say('Your account is deleted.'); } catch (e) { say(e.message); } $('delYes').hidden = true; await load(); });
   $('out').addEventListener('click', async () => { try { await api('POST', '/auth/logout', {}); } catch {} await load(); });
 
   load();

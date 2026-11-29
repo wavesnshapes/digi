@@ -8,7 +8,7 @@ const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wideCh=ch=>{const c=ch.codePointAt(0);return c>=0x1100&&(c<=0x115f||(c>=0x2e80&&c<=0xa4cf)||(c>=0xac00&&c<=0xd7a3)||(c>=0xf900&&c<=0xfaff)||(c>=0xfe30&&c<=0xfe4f)||(c>=0xff00&&c<=0xff60)||(c>=0xffe0&&c<=0xffe6))};
 let cache=null;
 function digiFor(seed){
-  if(!cache||cache.seed!==seed){const d=makeDigi(seed>>>0);d.plays=buildPlays(d);cache={seed,d}}
+  if(!cache||cache.seed!==seed){const d=digiFrom(seed>>>0);d.plays=buildPlays(d);cache={seed,d}}
   return cache.d;
 }
 function freshState(props){

@@ -11,6 +11,10 @@ A digi is a small screen-headed entity. This plugin gives you one as a companion
 - **Claude writes its lines.** Each digi has its own tendencies and a seed prompt, and a small Claude model speaks in that voice. Turn this off and it only uses its stock phrases.
 - **Watches the session.** It counts turns, tool calls and failures, and after a rough turn it has a comment.
 
+## Free digis
+
+Your digi here is a free one: basic layers, Common to Rare, at the AI stage. `/digi unlocks`, or the button at the bottom of the `/digi` pane, says what a spawned digi adds. Spawning is not open yet.
+
 ## Install it
 
 In Claude Code (the terminal, or the Code tab of the Claude desktop app), run:
@@ -43,6 +47,7 @@ Change them in the `/digi` pane, under **Settings**. The same settings are also 
 | `/digi talk` | Make it say something |
 | `/digi move` | Make it cast a move |
 | `/digi new` | Swap to a new random digi |
+| `/digi unlocks` | What a spawned digi adds over a free one |
 | `/digi float` or `/digi widget` | Switch views without opening the settings |
 | `/digi hide` or `/digi show` | Put it away or bring it back |
 

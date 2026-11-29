@@ -169,3 +169,31 @@ test('the server can write the message for the page, and accepts it back signed'
   assert.equal((await t.call('POST', '/auth/verify', { body: { message: n.json.message, signature: a.sign(n.json.message) } })).status, 200);
   assert.equal((await t.call('POST', '/auth/nonce', { body: { address: 'nope' } })).status, 400);
 });
+
+test('deleting an account removes everything tied to it and kills its passes', async () => {
+  const t = await rig(); const a = wallet(1); t.node.spawn(1, a.address, 5);
+  const s = await t.signIn(a); const pass = await t.pair(s.cookie);
+  await t.report(pass, 1, 500);
+  assert.equal((await t.call('POST', '/me/delete', { cookie: s.cookie, body: { confirm: 'yes' } })).status, 400);
+  assert.equal((await t.call('POST', '/me/delete', { cookie: s.cookie, origin: 'https://evil.example', body: { confirm: 'delete my account' } })).status, 403);
+  assert.equal((await t.call('POST', '/me/delete', { cookie: s.cookie, body: { confirm: 'delete my account' } })).status, 200);
+  assert.equal((await t.call('GET', '/me', { cookie: s.cookie })).status, 401);
+  assert.equal((await t.call('GET', '/platform/digis', { bearer: pass.access_token, origin: null })).status, 401);
+  for (const table of ['accounts', 'wallets', 'sessions', 'passes', 'growth', 'growth_daily'])
+    assert.equal((await t.db.first(`SELECT COUNT(*) AS n FROM ${table}`)).n, 0, table);
+  // the wallet can come back as a brand new account, with no growth
+  const again = await t.signIn(a);
+  assert.notEqual(again.account, s.account);
+  const fresh = await t.pair(again.cookie);
+  assert.equal((await t.call('GET', '/platform/digis', { bearer: fresh.access_token, origin: null })).json.digis[0].total, 0);
+});
+
+test('the account service cannot reach a key: it imports nothing from signers/', () => {
+  for (const f of readdirSync(new URL('../src/', import.meta.url))) {
+    const text = readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
+    assert.ok(!/signers\//.test(text), f + ' imports from signers/');
+  }
+  // and the sign-in pages never ask a wallet for a transaction; only the spawn page does, for spawn itself
+  const spawn = readFileSync(new URL('../web/spawn/spawn.js', import.meta.url), 'utf8');
+  assert.equal(spawn.split('eth_sendTransaction').length - 1, 1);
+});
