@@ -1,3 +1,6 @@
+// The generator version. A token stores its seed and this number, and the pair must give the same digi forever.
+// Version 1 is locked by test/golden. Never edit a trait table or makeDigi in place: add a new version beside it.
+const GEN_VERSION = 1;
 const H = 24;
 const FONT = "'DotGothic16','Courier New',monospace";
 const TYPES = [

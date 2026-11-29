@@ -136,7 +136,7 @@ function makeDigi(seed){
   const online=r()<MEME.rate;
   if(online){tend.unshift("terminally online");const ws=MEME.w.slice();for(let i=0;i<MEME.take;i++)bank.push(ws.splice(Math.floor(r()*ws.length),1)[0])}
 
-  return {seed,rar,tend,bank,setName,ant,type:type.n,ti,plan,G,rgb,h:th,face,faceText,faceRGB:hsl(th,100,76),
+  return {gen:GEN_VERSION,seed,rar,tend,bank,setName,ant,type:type.n,ti,plan,G,rgb,h:th,face,faceText,faceRGB:hsl(th,100,76),
     scr:{x0:sx0,x1:sx1,y0:sy0,y1:sy1},tile:`rgb(${tl[0]},${tl[1]},${tl[2]})`,
     stats,name,moves,skills,combos,traits,ups,geo:{hand,hb,tt,hx,ao},
     beats:TYPES[(ti+1)%7].n, weak:TYPES[(ti+6)%7].n,
