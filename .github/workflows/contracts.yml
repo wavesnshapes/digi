@@ -15,6 +15,9 @@ jobs:
         working-directory: contracts
     env:
       FOUNDRY_PROFILE: ci
+      # forge-std is not published on npm by its authors, so it comes from its git tag, pinned to a commit in the
+      # lockfile. Newer npm refuses git dependencies unless told otherwise. The Slither step runs its own npm ci.
+      NPM_CONFIG_ALLOW_GIT: all
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,8 +26,7 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable
-      # forge-std is not published on npm by its authors, so it comes from its git tag, pinned to a commit in the lockfile
-      - run: npm ci --allow-git=all
+      - run: npm ci
       - run: forge build --sizes
       - run: forge test
       - run: node script/check-surface.mjs
