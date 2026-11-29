@@ -52,12 +52,27 @@ abstract contract Base is Test {
         }
     }
 
+    /// @dev Step 2 of a spawn: move two blocks on and deliver everything that is waiting.
+    function settle(Digi d) internal {
+        vm.roll(block.number + 2);
+        d.deliver(type(uint256).max);
+    }
+
+    /// @dev Same, with the block hash the draw will use chosen by the test.
+    function settleWith(Digi d, bytes32 h) internal {
+        uint256 ready = block.number + 1;
+        vm.roll(block.number + 2);
+        vm.setBlockhash(ready, h);
+        d.deliver(type(uint256).max);
+    }
+
     function deploy(uint256 size) internal returns (Digi d) {
         address[] memory chunks = writePool(size);
         d = new Digi(admin, GEN, BASE, chunks, PRICE, HOLD, MAX_PER_TX);
         vm.startPrank(admin);
         d.setOpen(true);
         d.setCardSpawner(card);
+        d.setCardAllowance(type(uint256).max);
         vm.stopPrank();
         vm.deal(alice, 1000 ether);
         vm.deal(bob, 1000 ether);

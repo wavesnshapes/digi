@@ -10,10 +10,10 @@ import {SeedStore} from "./SeedStore.sol";
 ///         draws it, where its media lives and (for card spawns) when its hold ends are all written once and there
 ///         is no function that changes any of them.
 /// @dev Not upgradeable. No metadata setter. The owner can only run the spawn (open, close, price, who the card
-///      spawner is) and withdraw proceeds. Nothing the owner can call touches a token that exists.
+///      spawner is and how many digis it may deliver) and withdraw proceeds. Nothing the owner can call touches a token that exists.
 ///
 ///      Three parts are kept apart so each can be replaced before deploy without touching the others:
-///        1. seed assignment  -> _drawSeed
+///        1. seed assignment  -> deliver, _drawSeed
 ///        2. token media      -> tokenURI
 ///        3. the card hold    -> spawnHeld and the check in _update
 contract Digi is ERC721, Ownable2Step {
@@ -34,8 +34,11 @@ contract Digi is ERC721, Ownable2Step {
     /// @notice How long a card-spawned digi cannot be transferred, in seconds.
     uint64 public immutable CARD_HOLD;
 
-    /// @notice The most digis one call can spawn.
+    /// @notice The most digis one call can order, at most 255.
     uint256 public immutable MAX_PER_TX;
+
+    /// @dev The chain's block hash history contract (EIP-2935).
+    address private constant HISTORY = 0x0000F90827F1C53a10cb7A02335B175320002935;
 
     /// @notice The longest hold a deploy can choose, so a hold can never be a permanent lock.
     uint64 public constant MAX_CARD_HOLD = 180 days;
@@ -56,8 +59,13 @@ contract Digi is ERC721, Ownable2Step {
     /// @notice Whether spawning is open.
     bool public open;
 
-    /// @notice The one address allowed to call spawnHeld (the card checkout provider). Zero means nobody.
+    /// @notice The one address allowed to call spawnHeld: the digi.directory service that delivers digis bought by
+    ///         card. Zero means nobody.
     address public cardSpawner;
+
+    /// @notice How many more digis the card spawner may deliver. Card buyers pay off chain, so these spawns send no
+    ///         ether. The owner tops this up in small amounts, which caps what a stolen card spawner key can take.
+    uint256 public cardAllowance;
 
     // ------------------------------------------------------------------------------------------------------------
     // Tokens
@@ -65,11 +73,30 @@ contract Digi is ERC721, Ownable2Step {
 
     struct Token {
         uint32 seed;
-        uint64 heldUntil; // 0 for wallet spawns
+        uint40 heldUntil; // 0 for wallet spawns
+    }
+
+    /// @dev One storage slot.
+    struct Order {
+        address to;
+        uint48 readyBlock; // the draw uses this block's hash
+        uint40 heldUntil; // 0 for wallet spawns
+        uint8 quantity;
     }
 
     /// @notice How many digis exist. Token ids run from 1 to totalSupply.
     uint256 public totalSupply;
+
+    /// @notice How many digis are ordered and paid for but not delivered yet. They count against MAX_SUPPLY.
+    uint256 public pending;
+
+    /// @notice How many orders were ever placed. Order ids run from 1.
+    uint256 public orderCount;
+
+    /// @notice The id of the last order delivered. Orders are delivered in the order they were placed.
+    uint256 public lastDelivered;
+
+    mapping(uint256 orderId => Order) private _orders;
 
     mapping(uint256 tokenId => Token) private _tokens;
 
@@ -80,10 +107,13 @@ contract Digi is ERC721, Ownable2Step {
     // Events and errors
     // ------------------------------------------------------------------------------------------------------------
 
+    event Ordered(uint256 indexed orderId, address indexed to, uint256 quantity, uint256 readyBlock, uint64 heldUntil);
+    event OrderRescheduled(uint256 indexed orderId, uint256 readyBlock);
     event Spawned(uint256 indexed tokenId, address indexed to, uint32 seed, uint64 heldUntil);
     event PriceSet(uint256 price);
     event OpenSet(bool open);
     event CardSpawnerSet(address indexed cardSpawner);
+    event CardAllowanceSet(uint256 cardAllowance);
     event Withdrawn(address indexed to, uint256 amount);
 
     error EmptySeedPool();
@@ -95,6 +125,7 @@ contract Digi is ERC721, Ownable2Step {
     error WrongPayment(uint256 expected, uint256 sent);
     error SoldOut();
     error NotCardSpawner();
+    error CardAllowanceUsedUp();
     error ZeroAddress();
     error TokenHeld(uint256 tokenId, uint64 heldUntil);
     error WithdrawFailed();
@@ -121,7 +152,7 @@ contract Digi is ERC721, Ownable2Step {
         uint256 maxPerTx_
     ) ERC721("digi", "DIGI") Ownable(initialOwner) {
         if (cardHold_ > MAX_CARD_HOLD) revert HoldTooLong();
-        if (maxPerTx_ == 0) revert BadMaxPerTx();
+        if (maxPerTx_ == 0 || maxPerTx_ > type(uint8).max) revert BadMaxPerTx();
 
         uint256 n = chunks_.length;
         if (n == 0) revert EmptySeedPool();
@@ -150,58 +181,122 @@ contract Digi is ERC721, Ownable2Step {
     // Spawning
     // ------------------------------------------------------------------------------------------------------------
 
-    /// @notice Spawn `quantity` digis to the caller. Send exactly price * quantity.
-    function spawn(uint256 quantity) external payable {
-        _spawn(msg.sender, quantity, 0);
-    }
+    // Spawning takes two steps so nobody can know which digi they will get before they are committed to it.
+    //   1. spawn / spawnHeld places an order. It is paid for here and cannot be cancelled or refunded.
+    //   2. deliver draws the seeds and mints. The draw uses the hash of a block that did not exist yet when the
+    //      order was placed. Anyone can call it, for any order, and orders are delivered strictly in the order
+    //      they were placed, so when or by whom deliver is called cannot change what an order gets.
 
-    /// @notice The card path. The card spawner pays the same price as anyone and names who receives the digis.
-    ///         They cannot be transferred until the hold ends. The hold is written here and never changes.
-    function spawnHeld(address to, uint256 quantity) external payable {
-        if (msg.sender != cardSpawner) revert NotCardSpawner();
-        if (to == address(0)) revert ZeroAddress();
-        _spawn(to, quantity, uint64(block.timestamp) + CARD_HOLD);
-    }
-
-    function _spawn(address to, uint256 quantity, uint64 until) private {
-        if (!open) revert SpawnClosed();
-        if (quantity == 0 || quantity > MAX_PER_TX) revert BadQuantity();
-        uint256 supply = totalSupply;
-        if (supply + quantity > MAX_SUPPLY) revert SoldOut();
+    /// @notice Step 1 for wallets. Orders `quantity` digis for the caller. Send exactly price * quantity.
+    function spawn(uint256 quantity) external payable returns (uint256 orderId) {
         uint256 cost = price * quantity;
         if (msg.value != cost) revert WrongPayment(cost, msg.value);
+        return _order(msg.sender, quantity, 0);
+    }
 
-        totalSupply = supply + quantity;
-        for (uint256 i; i < quantity; ++i) {
-            uint256 tokenId = supply + i + 1;
-            uint32 seed = _drawSeed(to, MAX_SUPPLY - supply - i);
-            _tokens[tokenId] = Token({seed: seed, heldUntil: until});
-            // _mint, not _safeMint: no callback into the receiver, so nothing can re-enter in the middle of a spawn
-            _mint(to, tokenId);
-            emit Spawned(tokenId, to, seed, until);
+    /// @notice Step 1 for the card path. The buyer paid by card, off chain, so no ether is sent. The card spawner
+    ///         names who receives the digis and uses up its allowance. The digis cannot be transferred until the
+    ///         hold ends. The hold is written here and never changes.
+    function spawnHeld(address to, uint256 quantity) external returns (uint256 orderId) {
+        if (msg.sender != cardSpawner) revert NotCardSpawner();
+        if (to == address(0)) revert ZeroAddress();
+        uint256 allowance = cardAllowance;
+        if (quantity > allowance) revert CardAllowanceUsedUp();
+        cardAllowance = allowance - quantity;
+        return _order(to, quantity, uint40(block.timestamp + CARD_HOLD));
+    }
+
+    // Slither reads the block number and the stored hold time as "timestamp" comparisons, flags comparing a hash to
+    // zero, and flags the history lookup inside the delivery loop. All three are how this is meant to work: the
+    // history contract is a fixed system contract, read-only, and a failed lookup only postpones the order.
+    // slither-disable-start timestamp,incorrect-equality,calls-loop
+    function _order(address to, uint256 quantity, uint40 until) private returns (uint256 orderId) {
+        if (!open) revert SpawnClosed();
+        if (quantity == 0 || quantity > MAX_PER_TX) revert BadQuantity();
+        if (totalSupply + pending + quantity > MAX_SUPPLY) revert SoldOut();
+        pending += quantity;
+        orderId = ++orderCount;
+        uint48 readyBlock = uint48(block.number + 1);
+        // casting quantity to uint8 is safe because MAX_PER_TX is at most 255
+        // forge-lint: disable-next-line(unsafe-typecast)
+        _orders[orderId] = Order({to: to, readyBlock: readyBlock, heldUntil: until, quantity: uint8(quantity)});
+        emit Ordered(orderId, to, quantity, readyBlock, until);
+    }
+
+    /// @notice Step 2. Delivers up to `maxOrders` orders, oldest first: draws their seeds and mints their digis.
+    ///         Anyone can call this. An order can be delivered from two blocks after it was placed.
+    /// @return delivered How many orders were delivered by this call.
+    function deliver(uint256 maxOrders) external returns (uint256 delivered) {
+        uint256 id = lastDelivered;
+        uint256 count = orderCount;
+        while (delivered < maxOrders && id < count) {
+            Order memory o = _orders[id + 1];
+            if (block.number <= o.readyBlock) break;
+            bytes32 h = _hashOf(o.readyBlock);
+            if (h == bytes32(0)) {
+                // Nobody delivered in time and the block hash is gone. Aim at the next block instead and stop.
+                uint48 again = uint48(block.number + 1);
+                _orders[id + 1].readyBlock = again;
+                emit OrderRescheduled(id + 1, again);
+                break;
+            }
+            ++id;
+            delete _orders[id];
+            uint256 supply = totalSupply;
+            totalSupply = supply + o.quantity;
+            pending -= o.quantity;
+            for (uint256 i; i < o.quantity; ++i) {
+                uint256 tokenId = supply + i + 1;
+                uint32 seed = _drawSeed(uint256(keccak256(abi.encode(h, id, i))), MAX_SUPPLY - supply - i);
+                _tokens[tokenId] = Token({seed: seed, heldUntil: o.heldUntil});
+                // _mint, not _safeMint: no callback into the receiver, so nothing can re-enter mid delivery
+                _mint(o.to, tokenId);
+                emit Spawned(tokenId, o.to, seed, o.heldUntil);
+            }
+            ++delivered;
+        }
+        lastDelivered = id;
+    }
+
+    /// @dev The hash of a past block. The EVM itself remembers 256 blocks. Past that, the chain's block hash
+    ///      history contract (EIP-2935) remembers about 8,000 more. Zero if neither has it.
+    function _hashOf(uint256 blockNumber) private view returns (bytes32 h) {
+        h = blockhash(blockNumber);
+        if (h == bytes32(0)) {
+            (bool ok, bytes memory out) = HISTORY.staticcall(abi.encode(blockNumber));
+            if (ok && out.length == 32) h = abi.decode(out, (bytes32));
         }
     }
 
-    /// @dev Seed assignment. Takes one seed out of the pool, chosen with on-chain randomness, and never hands the
+    // slither-disable-end timestamp,incorrect-equality,calls-loop
+
+    /// @dev Seed assignment. Takes one seed out of the pool at a position chosen by `random`, and never hands the
     ///      same pool position out twice. `remaining` is how many seeds were left before this draw.
-    ///      Known tradeoff: block.prevrandao is known inside the block, so a contract or a block builder can try to
-    ///      spawn only when the draw is a rare one. See AUDIT-BRIEF.md.
-    // slither-disable-start weak-prng
-    function _drawSeed(address to, uint256 remaining) private returns (uint32) {
-        uint256 r =
-            uint256(keccak256(abi.encode(block.prevrandao, blockhash(block.number - 1), to, remaining))) % remaining;
+    // slither-disable-start weak-prng,timestamp
+    function _drawSeed(uint256 random, uint256 remaining) private returns (uint32) {
+        uint256 r = random % remaining;
         uint256 last = remaining - 1;
         uint256 picked = _at(r);
         if (r != last) _moved[r] = _at(last) + 1;
         if (_moved[last] != 0) delete _moved[last];
         return SeedStore.read(_chunks[picked / SeedStore.SEEDS_PER_CHUNK], picked % SeedStore.SEEDS_PER_CHUNK);
     }
-    // slither-disable-end weak-prng
+    // slither-disable-end weak-prng,timestamp
 
     function _at(uint256 position) private view returns (uint256) {
         uint256 m = _moved[position];
-        // slither-disable-next-line incorrect-equality
+        // slither-disable-next-line incorrect-equality,timestamp
         return m == 0 ? position : m - 1;
+    }
+
+    /// @notice An order that has not been delivered yet. `to` is zero if there is no such order.
+    function orderOf(uint256 orderId)
+        external
+        view
+        returns (address to, uint256 quantity, uint256 readyBlock, uint64 heldUntil_)
+    {
+        Order memory o = _orders[orderId];
+        return (o.to, o.quantity, o.readyBlock, o.heldUntil);
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -294,6 +389,12 @@ contract Digi is ERC721, Ownable2Step {
         emit CardSpawnerSet(cardSpawner_);
     }
 
+    /// @notice Set how many more digis the card spawner may deliver. Does not touch any digi that exists.
+    function setCardAllowance(uint256 cardAllowance_) external onlyOwner {
+        cardAllowance = cardAllowance_;
+        emit CardAllowanceSet(cardAllowance_);
+    }
+
     /// @notice Send all proceeds to `to`.
     function withdraw(address payable to) external onlyOwner {
         if (to == address(0)) revert ZeroAddress();
@@ -304,7 +405,8 @@ contract Digi is ERC721, Ownable2Step {
     }
 
     /// @notice Giving up ownership is allowed only once the spawn is closed and the proceeds are out, so nothing
-    ///         can be stranded. After that the contract has no admin at all.
+    ///         can be stranded. After that the contract has no admin at all. Orders already placed can still be
+    ///         delivered, since delivery needs no admin.
     function renounceOwnership() public override onlyOwner {
         if (open || address(this).balance != 0) revert CloseAndWithdrawFirst();
         super.renounceOwnership();

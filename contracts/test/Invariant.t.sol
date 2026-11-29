@@ -16,6 +16,9 @@ contract Handler is Test {
     uint256 public paidIn;
     uint256 public withdrawn;
     uint256 public heldTransfersThatWentThrough;
+    uint256 public cardSpawned;
+    uint256 public ordered;
+    uint256 public allowanceGranted;
 
     struct Snap {
         uint32 seed;
@@ -38,6 +41,18 @@ contract Handler is Test {
         return people[i % people.length];
     }
 
+    function deliver(uint256 max, bytes32 h) external {
+        // give the blocks behind us hashes, the way a real chain would
+        if (h != bytes32(0)) {
+            for (uint256 n = block.number > 3 ? block.number - 3 : 1; n < block.number; ++n) {
+                vm.setBlockhash(n, keccak256(abi.encode(h, n)));
+            }
+        }
+        uint256 before = digi.totalSupply();
+        digi.deliver(bound(max, 0, 4));
+        _record(before);
+    }
+
     function _record(uint256 fromSupply) private {
         uint256 to = digi.totalSupply();
         for (uint256 id = fromSupply + 1; id <= to; ++id) {
@@ -45,31 +60,34 @@ contract Handler is Test {
         }
     }
 
-    function spawn(uint256 who, uint256 quantity, uint256 rand) external {
+    function spawn(uint256 who, uint256 quantity) external {
         quantity = bound(quantity, 1, digi.MAX_PER_TX());
-        vm.prevrandao(bytes32(rand));
         uint256 cost = digi.price() * quantity;
         address p = _who(who);
         vm.deal(p, cost);
-        uint256 before = digi.totalSupply();
         vm.prank(p);
         try digi.spawn{value: cost}(quantity) {
             paidIn += cost;
-            _record(before);
+            ordered += quantity;
         } catch {}
     }
 
-    function spawnHeld(uint256 who, uint256 quantity, uint256 rand) external {
+    function spawnHeld(uint256 who, uint256 quantity) external {
         quantity = bound(quantity, 1, digi.MAX_PER_TX());
-        vm.prevrandao(bytes32(rand));
-        uint256 cost = digi.price() * quantity;
-        vm.deal(card, cost);
-        uint256 before = digi.totalSupply();
         vm.prank(card);
-        try digi.spawnHeld{value: cost}(_who(who), quantity) {
-            paidIn += cost;
-            _record(before);
+        try digi.spawnHeld(_who(who), quantity) {
+            cardSpawned += quantity;
+            ordered += quantity;
         } catch {}
+    }
+
+    function setCardAllowance(uint256 n) external {
+        n = bound(n, 0, 10);
+        allowanceGranted += n;
+        // granting replaces whatever was left, so count what was left as taken back
+        allowanceGranted -= digi.cardAllowance();
+        vm.prank(admin);
+        digi.setCardAllowance(n);
     }
 
     function transfer(uint256 tokenId, uint256 to) external {
@@ -86,7 +104,7 @@ contract Handler is Test {
 
     function warp(uint256 by) external {
         vm.warp(block.timestamp + bound(by, 1, 30 days));
-        vm.roll(block.number + 1);
+        vm.roll(block.number + bound(by, 1, 400));
     }
 
     function setPrice(uint256 p) external {
@@ -117,6 +135,8 @@ contract DigiInvariantTest is Base {
 
     function setUp() public {
         digi = deploy(120);
+        vm.prank(admin);
+        digi.setCardAllowance(0);
         handler = new Handler(digi, admin, card);
         targetContract(address(handler));
     }
@@ -150,12 +170,23 @@ contract DigiInvariantTest is Base {
     }
 
     function invariant_supplyNeverPassesTheCap() public view {
-        assertLe(digi.totalSupply(), digi.MAX_SUPPLY());
+        assertLe(digi.totalSupply() + digi.pending(), digi.MAX_SUPPLY());
+    }
+
+    /// Everything ordered is either delivered or still waiting. Nothing is lost and nothing appears from nowhere.
+    function invariant_ordersAddUp() public view {
+        assertEq(digi.totalSupply() + digi.pending(), handler.ordered());
+        assertLe(digi.lastDelivered(), digi.orderCount());
     }
 
     /// Every wei paid in is either still in the contract or was withdrawn by the owner.
     function invariant_moneyAddsUp() public view {
         assertEq(address(digi).balance, handler.paidIn() - handler.withdrawn());
+    }
+
+    /// Card spawns never exceed what the owner allowed, and what is left is exactly allowed minus used.
+    function invariant_cardSpawnsStayInsideTheAllowance() public view {
+        assertEq(handler.cardSpawned() + digi.cardAllowance(), handler.allowanceGranted());
     }
 
     function invariant_heldTokensNeverMove() public view {

@@ -8,8 +8,9 @@ const committed = JSON.parse(readFileSync(new URL('../abi/Digi.json', import.met
 const sig = f => `${f.name}(${f.inputs.map(i => i.type).join(',')})`;
 const writers = abi => abi.filter(f => f.type === 'function' && f.stateMutability !== 'view' && f.stateMutability !== 'pure').map(sig).sort();
 const allowed = [
-  // anyone
+  // anyone: order, then deliver
   'spawn(uint256)',
+  'deliver(uint256)',
   // the card spawner
   'spawnHeld(address,uint256)',
   // a token's owner or someone they approved (standard ERC-721)
@@ -22,6 +23,7 @@ const allowed = [
   'setOpen(bool)',
   'setPrice(uint256)',
   'setCardSpawner(address)',
+  'setCardAllowance(uint256)',
   'withdraw(address)',
   'transferOwnership(address)',
   'acceptOwnership()',
