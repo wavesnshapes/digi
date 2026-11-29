@@ -51,7 +51,7 @@ export default function DigiSprite(props,surface){
     if(!preview){
       surface.every(TICK,()=>{
         const s=surface.state;if(!s)return;
-        const m=s.m, d=digiFor(m.seed>>>0), live=lively(m);
+        const m=s.m, d=digiFor(m.seed>>>0,m.owned), live=lively(m);
         advance(m,d,TICK/1000,surface);
         m.idle=(m.idle+1)%4;
         if(surface.isMotionReduced&&!m.speech&&!m.drag)return;
@@ -106,7 +106,8 @@ export default function DigiSprite(props,surface){
   m.seed=(Number(p.seed)||0)>>>0;m.big=big;m.think=!!p.think;
   // a fight runs on this clock, so it always ends even if the hooks module goes quiet
   if(p.fight&&p.fight.id&&p.fight.id!==m.fightId){m.fightId=p.fight.id;m.angryUntil=p.fight.secs>0?m.t+p.fight.secs:-1;m.angry=m.t<m.angryUntil}
-  const d=digiFor(m.seed);
+  m.owned=!preview&&p.owned&&typeof p.owned==="object"?p.owned:null;
+  const d=digiFor(m.seed,m.owned);
   const pk=(+p.rx||0)+","+(+p.by||0);
   if(pk!==m.posKey&&!m.drag){m.posKey=pk;m.rx=Math.max(0,+p.rx||0);m.by=Math.max(0,+p.by||0)}
   if(p.say&&p.say.id&&p.say.id!==m.sayId){m.sayId=p.say.id;m.speech={text:String(p.say.text||"").slice(0,160),loud:!!p.say.loud,t0:m.t,done:false}}

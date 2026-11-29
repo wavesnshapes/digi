@@ -42,13 +42,16 @@ More on the plugin: [plugins/digi/README.md](plugins/digi/README.md).
 
 Every companion here is free. With nobody signed in to digi.directory it shows a free digi: basic layers, Common to Rare, at the AI stage. It makes no network request at all. Each companion has a "What a spawned digi unlocks" view that says what spawning adds. Spawning is not open yet.
 
+If you own a spawned digi, sign in from the companion: it shows a code, you type it on digi.directory where your wallet is, and your digi floats in place of the free one. No companion ever asks for a wallet, a signature or a key. From then on the companion talks to digi.directory, and only to it: it fetches your digis and reports how many tokens were used while one floated, as a number, so the digi can grow to AGI and ASI. Chat text is never sent. Sign out and it goes silent again.
+
 ## Source
 
 The code in `plugins/digi/hooks` and `opencode` is generated. Edit the files in `src`, then run `node build.mjs`. `src/app.html` is the desktop app itself, and the OpenCode Desktop part is built from it.
 
 ## Tests
 
-    npm test                                        # golden vectors, free tier rules, the OpenCode terminal plugin in a test rig
+    (cd directory && npm ci)                        # the service code the account tests run against
+    npm test                                        # golden vectors, free tier rules, the OpenCode terminal plugin in a test rig, signing in and growth
     NODE_PATH=$(npm root -g) npm run e2e            # the app page and the OpenCode Desktop build in Chromium (needs Playwright)
     claude plugin validate plugins/digi && claude plugin test plugins/digi
 

@@ -17,10 +17,12 @@ const plain = s => String(s || "").replace(/[^\x20-\x7e]/g, "").replace(/\s+/g, 
 const redact = s => String(s || "").replace(/[A-Za-z0-9_\-+/=]{24,}/g, "[redacted]").replace(/\s+/g, " ").trim();
 const randSeed = () => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] >>> 0 } catch (e) { return Math.floor(Math.random() * 4294967296) >>> 0 } };
 const digiCache = new Map();
-function digiOf(seed) {
+// owned: the digi digi.directory says the owner holds, or nothing for the free digi of seed
+function digiOf(seed, owned) {
   seed = seed >>> 0;
-  let d = digiCache.get(seed);
-  if (!d) { d = digiFrom(seed); d.plays = buildPlays(d); if (digiCache.size > 80) digiCache.clear(); digiCache.set(seed, d) }
+  const key = owned ? "o" + owned.token_id + ":" + owned.seed + ":" + owned.stage : seed;
+  let d = digiCache.get(key);
+  if (!d) { d = digiFrom(seed, owned); d.plays = buildPlays(d); if (digiCache.size > 80) digiCache.clear(); digiCache.set(key, d) }
   return d;
 }
 
@@ -87,7 +89,7 @@ function compose(d, m) {
   const is = (kind, key) => play && play.kind === kind && (key === undefined || play.key === key);
   const glitching = d.rar === 4 && (amb > .2 || is("glitch"));
   if (glitching && Math.random() < .2) { const g = "#?%&"[Math.floor(Math.random() * 4)]; face = Object.assign({}, face, Math.random() < .5 ? { mouth: g } : { eyes: [g, face.eyes[1]] }) }
-  const sg = smallGlitch(d, t); face = glitchFace(face, sg);
+  const sg = smallGlitch(d, t), lit = litRow(d, t, sg); face = glitchFace(face, sg);
   let shift = null;
   if (glitching && Math.random() < .15) { shift = {}; const y = 3 + Math.floor(Math.random() * 17), s = Math.random() < .5 ? -1 : 1; for (let i = 0; i < 3; i++) shift[y + i] = s }
   const pulse = Math.max(k, (Math.sin(t * 4) + 1) / 4);
@@ -110,7 +112,7 @@ function compose(d, m) {
       if (id === 10 && y === Math.floor(rev) && rev < BH) { r = g = b = 255 }
       else if (id === 7 || (id === 3 && d.rar >= 3) || (id === 6 && d.rar >= 2)) { const q = pulse * (id === 7 ? 1 : .55); r += (255 - r) * q; g += (255 - g) * q; b += (255 - b) * q }
       else if (id === 11) { r = 255; g = 110 + Math.random() * 130; b = 30 }
-      else if (id === 10 && sg && y === sg.row) { const q = glitchRow(d, c); r = q[0]; g = q[1]; b = q[2] }
+      else if (id === 10 && y === lit) { const q = glitchRow(d, c); r = q[0]; g = q[1]; b = q[2] }
       const xx = x + rs; if (xx < 0 || xx >= BW) continue;
       const i = (y * BW + xx) * 4; buf[i] = r; buf[i + 1] = g; buf[i + 2] = b; buf[i + 3] = 1;
     }
@@ -229,7 +231,38 @@ export default Plugin.define({
     let drag = null, hoverAt = -1, gearUntil = -1, gearAt = -1, hovering = false, clicks = [], lastGen = 0, backoff = 0, closed = false;
     const sess = { turns: 0, tools: 0, fails: 0, turnTools: 0, turnFails: 0, turnStart: 0, byTool: {}, lastTurn: "", lastLines: [] };
     const seedNow = () => viewing !== null ? viewing : store.seed;
-    const cur = () => seedNow() === null || seedNow() === undefined ? null : digiOf(seedNow());
+    // ---- digi.directory. Its saved state is a store of its own, apart from the free digi's
+    const [acctStore, setAcctStore] = context.storage.store("digi-account", { initial: { json: "" } });
+    const acct = makeAccount({
+      platform: "opencode-terminal",
+      base: opt.directory || (typeof process !== "undefined" && process.env ? process.env.DIGI_DIRECTORY_URL : ""),
+      now: () => Date.now(), load: () => acctStore.json || "", save: json => { setAcctStore(st => { st.json = json }) },
+      send: async (method, url, headers, body) => { const r = await fetch(url, { method, headers, body }); return { status: r.status, text: await r.text() } },
+    });
+    acct.init().catch(() => {});
+    // the generator always shows free digis. Floating, it is the owner's spawned digi when they are signed in and hold one
+    const cur = () => {
+      if (viewing !== null) return digiOf(viewing);
+      const o = acct.owned(); if (o) return digiOf(0, o);
+      return store.seed === null || store.seed === undefined ? null : digiOf(store.seed);
+    };
+    const tell = (message, variant) => ui.toast.show({ title: "digi", message, variant: variant || "info", duration: 6000 });
+    let lastShown = "";
+    function afterBeat(what) {
+      const d = cur(), o = acct.owned(), key = o ? o.token_id + o.stage : "free";
+      if (what === "approved") tell(o ? d.name + " is here. Token #" + o.token_id + ", " + o.stage + " stage." : "Signed in to digi.directory. No spawned digi in this account yet, so your free digi stays.", "success");
+      else if (what === "denied") tell("digi.directory refused the sign-in.", "warning");
+      else if (what === "expired") tell("The sign-in code ran out. Start again from /digi.", "warning");
+      const note = acct.takeNote();
+      if (note.startsWith("grew:") && d) { m = freshMotion(); m.revFrom = 0; say(m, STAGE[d.stage].w[0], false); tell(d.name + " reached the " + d.stage + " stage.", "success") }
+      else if (note) tell(note, "warning");
+      if (key !== lastShown) { if (lastShown) { m = freshMotion(); m.revFrom = 0 } lastShown = key }
+    }
+    async function signIn() {
+      const p = await acct.pairStart();
+      if (!p.ok) { tell(p.why === "offline" ? "digi.directory could not be reached. Try again later." : "digi.directory did not start a sign-in. Try again in a minute.", "warning"); return }
+      await ui.dialog.alert({ title: "Sign in to digi.directory", message: "Open " + p.uri + " in your browser, connect your wallet there, and enter this code:\n\n    " + p.user_code + "\n\nThe code lasts 10 minutes. This plugin never asks for your wallet, a signature or a key. It only gets a pass that can list your digis and report token counts." });
+    }
 
     if (store.seed === null || store.seed === undefined) {
       const s = randSeed();
@@ -303,7 +336,7 @@ export default Plugin.define({
       if (clicks.length >= 6) { m.angryUntil = m.t + 14; m.strikeAt = m.t + .6; clicks = []; m.sayNext = null; if (store.speak && now - lastGen > 4000 && !m.thinking) modelLine("fight"); else line(pick(FIGHT).toUpperCase(), true); return }
       if (clicks.length >= 4) { if (!busy(m)) line(yellOf(d), true); return }
       if (busy(m)) return;                      // whatever it is doing, it finishes first
-      if (Math.random() < .22) cast(m, d);
+      if (Math.random() < castChance(d)) cast(m, d);
       else if (now - lastGen > 6000) modelLine("poke"); else stock();
     }
 
@@ -330,7 +363,7 @@ export default Plugin.define({
       for (;;) {
         const here = seedNow(), d = cur();
         const options = [
-          { title: "Generate a new digi", value: "gen", description: "It arrives on screen. Every one is kept in your history.", category: "Generator" },
+          { title: "Generate a new free digi", value: "gen", description: "It arrives on screen. Every one is kept in your history.", category: "Generator" },
         ];
         if (d) {
           if (here !== store.seed) options.push({ title: "Make " + d.name + " my digi", value: "keep", description: blurb(here), category: "On screen" });
@@ -339,6 +372,17 @@ export default Plugin.define({
         }
         (store.hist || []).forEach(seed => options.push({ title: label(seed) + (seed === store.seed ? "  (yours)" : ""), value: "h:" + seed, description: blurb(seed), category: "History" }));
         options.push({ title: "Restore a digi from its code", value: "code", description: "Type a code like digi-9fa3c21b", category: "More" });
+        const av = acct.view(), on = acct.owned();
+        if (av.pairing) {
+          options.push({ title: "Waiting for digi.directory: " + av.pairing.user_code, value: "acct:wait", description: "Enter this code at " + av.pairing.uri, category: "digi.directory" });
+          options.push({ title: "Cancel the sign-in", value: "acct:cancel", category: "digi.directory" });
+        } else if (av.signedIn) {
+          av.digis.forEach(o => { const ok = o.generator_version === GEN_VERSION, od = ok ? digiOf(0, o) : null;
+            options.push({ title: (ok ? od.name : "Digi") + "  #" + o.token_id + (on && on.token_id === o.token_id ? "  (floating)" : ""), value: ok ? "own:" + o.token_id : "acct:old", description: ok ? `${RARITY[od.rar]} ${od.type} type, ${o.stage} stage, ${o.total.toLocaleString("en-US")} tokens here` : "Made by a newer generator. Update the plugin to see it.", category: "My spawned digis" }) });
+          if (!av.digis.length) options.push({ title: "No spawned digi in this account", value: "acct:none", description: "Your free digi stays. A digi you spawn or receive shows up here.", category: "My spawned digis" });
+          options.push({ title: "Sync with digi.directory now", value: "acct:sync", description: av.offline ? "Offline: showing the last digi it knew." : av.stale ? "Ethereum could not be reached: this is the last known list." : "Checks what you hold and its stage.", category: "digi.directory" });
+          options.push({ title: "Sign out of digi.directory", value: "acct:out", description: "Back to your free digi. Nothing is sent after that.", category: "digi.directory" });
+        } else options.push({ title: "Sign in to digi.directory", value: "acct:in", description: "Bring your spawned digi here. You get a code to enter on digi.directory.", category: "digi.directory" });
         options.push({ title: UNLOCKS.title, value: "unlocks", description: "Free digis are basic. See what spawning one adds.", category: "More" });
         options.push({ title: "Settings", value: "settings", category: "More" });
         const v = await ui.dialog.select({ title: "digi", placeholder: "Generate, pick from history, or search by name", options, current: "h:" + here });
@@ -349,6 +393,12 @@ export default Plugin.define({
         else if (v === "move") { if (d.plays.length && !m.play && !m.queue.length) m.queue = d.plays[m.autoIdx++ % d.plays.length].slice(); return }
         else if (v === "settings") { await openSettings(); return }
         else if (v === "unlocks") await ui.dialog.alert({ title: UNLOCKS.title, message: unlocksText() });
+        else if (v === "acct:in") { await signIn(); return }
+        else if (v === "acct:cancel") acct.pairCancel();
+        else if (v === "acct:out") { await acct.signOut(); tell("Signed out of digi.directory. Your free digi is back."); return }
+        else if (v === "acct:sync") { const r = await acct.sync(); afterBeat(""); tell(r === "ok" ? "Synced with digi.directory." : r === "offline" ? "digi.directory could not be reached. Showing the last digi it knew." : "Not signed in.", r === "ok" ? "success" : "warning") }
+        else if (String(v).startsWith("own:")) { acct.choose(String(v).slice(4)); if (viewing !== null) show(store.seed, false); afterBeat(""); return }
+        else if (String(v).startsWith("acct:")) { /* a row that only says something */ }
         else if (v === "code") {
           const t = await ui.dialog.prompt({ title: "Restore a digi", description: "Its code is on its sheet.", placeholder: "digi-9fa3c21b" });
           const mm = /^(?:digi-)?([0-9a-f]{8})$/i.exec(String(t || "").trim());
@@ -438,6 +488,7 @@ export default Plugin.define({
           else if (m.t > m.moveAt) { m.moveAt = m.t + (viewing !== null ? 9 + Math.random() * 6 : 120 + Math.random() * 150); if (viewing !== null) { if (d.plays.length) m.queue = d.plays[m.autoIdx++ % d.plays.length].slice() } else cast(m, d) }
         }
         n++;
+        if (n % 76 === 0) acct.beat().then(afterBeat, () => {});
         if (!lively(m) && n % 2 && m.t > gearUntil + .2) return;
         fb.requestRender();
       } catch (err) { /* a bad frame must never take the terminal down with it */ }
@@ -450,6 +501,8 @@ export default Plugin.define({
       if (ty === "session.execution.started") { sess.turnTools = 0; sess.turnFails = 0; sess.turnStart = Date.now() }
       else if (ty === "session.tool.called") { sess.tools++; sess.turnTools++; const name = plain(e.data && (e.data.tool || e.data.name) || "tool").slice(0, 40); sess.byTool[name] = (sess.byTool[name] || 0) + 1 }
       else if (ty === "session.tool.failed") { sess.fails++; sess.turnFails++ }
+      // growth: tokens used while a spawned digi floats. With a free digi count() drops them, and nothing but the number is kept
+      else if (ty === "session.step.ended") { const k = e.data && e.data.tokens; if (k && viewing === null) acct.count((+k.input || 0) + (+k.output || 0) + (+k.reasoning || 0)) }
       else if (ty === "session.execution.succeeded" || ty === "session.execution.failed" || ty === "session.execution.interrupted") {
         const secs = sess.turnStart ? Math.round((Date.now() - sess.turnStart) / 1000) : 0, how = ty.split(".").pop();
         sess.turns++;
@@ -469,6 +522,9 @@ export default Plugin.define({
       else if (a === "hide" || a === "show") setStore(st => { st.hidden = a === "hide" })
       else if (a === "small" || a === "large") setStore(st => { st.size = a })
       else if (a === "settings") openSettings().catch(() => {});
+      else if (a === "signin" || a === "sign in") { if (acct.signedIn()) tell("Already signed in to digi.directory."); else signIn().catch(() => {}) }
+      else if (a === "signout" || a === "sign out") acct.signOut().then(() => tell("Signed out of digi.directory. Your free digi is back."), () => {});
+      else if (a === "sync") acct.sync().then(r => { afterBeat(""); tell(r === "ok" ? "Synced with digi.directory." : r === "offline" ? "digi.directory could not be reached." : "Not signed in.") }, () => {});
       else if (a === "unlocks") ui.dialog.alert({ title: UNLOCKS.title, message: unlocksText() }).catch(() => {});
       else openGenerator().catch(() => {});
     };
@@ -484,7 +540,7 @@ export default Plugin.define({
     }));
 
     return () => {
-      closed = true; clearInterval(timer);
+      closed = true; clearInterval(timer); acct.flush().catch(() => {});
       try { off() } catch (e) {}
       try { r.root.remove("digi-float") } catch (e) {}
       try { fb.destroy() } catch (e) {}

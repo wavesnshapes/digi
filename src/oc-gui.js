@@ -7,7 +7,7 @@ const FONT_CSS = /*@FONT@*/"";
 const CSS = /*@CSS@*/"";
 const HTML = /*@HTML@*/"";
 
-// host: { root, app, load(), save(json), sample(prompt), messages() }
+// host: { root, app, load(), save(json), loadAccount(), saveAccount(json), sample(prompt), messages() }
 function mount(host) {
   const root = host.root, app = host.app, offs = [];
   let dead = false;
@@ -52,6 +52,8 @@ function mount(host) {
   $("oSpeak").addEventListener("change", syncChat);
   $("opts").addEventListener("toggle", syncChat);
   sample = host.sample; syncOptions(); syncChat();
+  // growth counts what the open sessions use, as OpenCode reports it, so its own lines are not counted a second time
+  countLines = false;
   return {
     // a turn of the open chat just ended: with chat reading on, it says something about it, at most once every 45 seconds
     turn(kind) {
@@ -68,14 +70,16 @@ function mount(host) {
       };
       setTimeout(go, 1200);
     },
+    // tokens a step of a session used. Dropped unless a spawned digi is floating; nothing but the number is kept
+    tokens(n) { if (!dead && !studio && cur && cur.owned) acct.count(n) },
     open() { if (!studio) openPicker() },
     toggle() { state.hidden = !state.hidden; save(); if (!studio) $("pet").hidden = !!state.hidden },
-    dispose() { dead = true; clearInterval(coolTimer); clearTimeout(gearT); offs.forEach(f => f()) }
+    dispose() { dead = true; acct.flush().catch(() => {}); clearInterval(acctTimer); clearInterval(coolTimer); clearTimeout(gearT); offs.forEach(f => f()) }
   };
 }
 
 module.exports.default = Plugin.define({
-  stores: { state: Store.global(Schema.Struct({ json: Schema.String }), { json: "" }) },
+  stores: { state: Store.global(Schema.Struct({ json: Schema.String }), { json: "" }), account: Store.global(Schema.Struct({ json: Schema.String }), { json: "" }) },
   i18n: { en: { open: "Digi: generator and settings", toggle: "Digi: hide or show" } },
   setup(ctx) {
     if (typeof document === "undefined" || !document.body) return;
@@ -86,7 +90,7 @@ module.exports.default = Plugin.define({
     const root = el.attachShadow({ mode: "open" });
     root.innerHTML = "<style>" + CSS + "</style><div class=\"dgapp\" id=\"app\">" + HTML + "</div>";
     document.body.appendChild(el);
-    const store = ctx.stores.state;
+    const store = ctx.stores.state, account = ctx.stores.account;
     // its lines are written by the model the open session is set to; no session is created for them
     const sample = async prompt => {
       const sc = ctx.screen.current(), m = sc && sc.composer && sc.composer.model ? sc.composer.model() : undefined;
@@ -101,7 +105,8 @@ module.exports.default = Plugin.define({
     const messages = () => { const s = ctx.sessions.current(); return s ? s.server.data.session.message.list(s.id) : [] };
     let api;
     try {
-      api = mount({ root, app: root.getElementById("app"), load: () => (store.value && store.value.json) || "", save: json => { try { store.set({ json }) } catch (e) {} }, sample, messages });
+      api = mount({ root, app: root.getElementById("app"), load: () => (store.value && store.value.json) || "", save: json => { try { store.set({ json }) } catch (e) {} },
+        loadAccount: () => (account.value && account.value.json) || "", saveAccount: json => { try { account.set({ json }) } catch (e) {} }, sample, messages });
     } catch (e) { el.remove(); throw e }
     ctx.add(Command, () => ({ id: "open", title: ctx.t("open"), keywords: "digi companion pet mascot", slash: { name: "digi" }, run: () => api.open() }));
     ctx.add(Command, () => ({ id: "toggle", title: ctx.t("toggle"), keywords: "digi companion pet mascot", run: () => api.toggle() }));
@@ -112,6 +117,7 @@ module.exports.default = Plugin.define({
         onCleanup(data.on("session.execution.succeeded", e => { if (mine(e)) api.turn("ok") }));
         onCleanup(data.on("session.execution.failed", e => { if (mine(e)) api.turn("bad") }));
         onCleanup(data.on("session.execution.interrupted", e => { if (mine(e)) api.turn("bad") }));
+        onCleanup(data.on("session.step.ended", e => { const k = e && e.data && e.data.tokens; if (k) api.tokens((+k.input || 0) + (+k.output || 0) + (+k.reasoning || 0)) }));
       });
     } catch (e) {}
     return () => { api.dispose(); el.remove() };

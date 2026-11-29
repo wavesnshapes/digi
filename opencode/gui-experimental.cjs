@@ -5,10 +5,10 @@ const { Plugin, Command, Style, Store, createKeyed } = require("@opencode/plugin
 const { onCleanup } = require("solid-js");
 const { Schema } = require("effect");
 const FONT_CSS = "@font-face{font-family:\"DotGothic16\";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format(\"woff2\")}";
-const CSS = "\n\n\n:host{--face:#c3c7cb;--hi:#ffffff;--lo:#7b7f88;--dk:#22232b;--ink:#15161c}\n*{box-sizing:border-box}\n\n.dgapp{color:var(--ink);font:13px/1.4 Tahoma,Verdana,Geneva,sans-serif;text-align:left;user-select:none;-webkit-user-select:none}\nbody.float{background:transparent}\nbody.float #picker{padding:0}\n.readout{--p:#9af;--pd:#668;--gl:rgba(120,160,255,.5);--bg:#0c0a22;position:relative;overflow:hidden;isolation:isolate;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:var(--bg);padding:10px 12px;font:15px/1.35 'DotGothic16','Courier New',monospace;color:var(--p)}\n.nm{margin:2px 0 0;font:inherit;font-size:22px;line-height:1.1;color:#fff}\n#sStatus{margin:0;min-height:20px;color:var(--pd);text-align:center}\n.gl{color:#7dfcff!important;animation:starjit .18s steps(2) infinite}\n@keyframes starjit{50%{transform:translateX(1px) skewX(-8deg)}}\n#seedp{margin-top:8px}\n#unl ul{margin:6px 0;padding-left:18px}\n#unl li{margin:2px 0}\n#seedp pre{margin:6px 0 0;max-height:160px;overflow:auto;white-space:pre-wrap;font:12px/1.4 'Courier New',monospace;user-select:text}\n.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(5,3,12,.7);padding:12px}\n.dlg{width:min(380px,100%)}\n.dlg p{margin:10px 8px}\n.dlgb{display:flex;flex-wrap:wrap;gap:10px;padding:0 8px 8px}\n.bk{display:flex;flex-direction:column;align-items:center;gap:4px}\nkbd{font:11px/1 Tahoma,Verdana,sans-serif;border:1px solid var(--lo);background:#fff;padding:2px 5px;margin:0 2px}\n.readout .hd{display:flex;justify-content:space-between;gap:8px;min-height:20px;color:var(--p)}\n#sStars{display:inline-block;color:var(--rc);letter-spacing:.08em}\n#stage{display:flex;justify-content:center;height:180px}\n#stage #pet{position:static;width:180px}\n#stage .grip{display:none!important}\n#stage #cv{cursor:pointer;position:relative;z-index:7}\n#sInfo{margin:0 0 6px;font-size:13px;color:var(--pd);user-select:text}\n.h2{margin:10px 0 4px;font-size:13px}\n.sheet{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--pd);font-size:13px;line-height:1.35}\n.sheet h3{margin:6px 0 2px;font:inherit;color:var(--pd)}\n.sheet h3:first-child{margin-top:0}\n.sheet p{margin:0}\n.stat{display:grid;grid-template-columns:52px 1fr 24px;gap:6px;align-items:center}\n.stat i{display:block;height:8px;background:#221a3c}\n.stat i b{display:block;height:100%;background:var(--tc,#7fd3ff)}\n.stat span:last-child{text-align:right}\n.play{position:relative;z-index:7;display:block;width:100%;text-align:left;font:inherit;color:inherit;text-shadow:inherit;background:none;border:1px solid var(--pd);padding:2px 5px;margin:2px 0;cursor:pointer}\n.play:hover{border-color:var(--tc,#7fd3ff)}\n.play:focus-visible{outline:1px dotted #fff;outline-offset:1px}\n.play small{display:block;color:var(--pd);font-size:12px}\n.odds{display:flex;justify-content:space-between;gap:8px}\n.odds span:last-child{color:var(--pd)}\n@media(max-width:440px){.sheet{grid-template-columns:1fr}}\n#grid{grid-template-columns:repeat(6,minmax(0,1fr));max-height:100px;overflow:auto;padding:2px}\n.cand.mine{border-color:#ffd24a}\n.cand.mine::after{content:\"MINE\";position:absolute;top:2px;left:2px;font:700 9px/1 Tahoma,Verdana,sans-serif;color:#15161c;background:#ffd24a;padding:2px 3px}\ndetails{margin-top:10px;border:2px groove #eceef0;padding:4px 8px 8px}\nsummary{font-weight:700;cursor:pointer}\n[hidden]{display:none!important}\n\n/* the pet: just the digi, in a box you can drag */\n#pet{position:fixed;left:0;top:0;width:var(--size,190px);touch-action:none}\nbody.float #pet{left:0!important;top:0!important;width:100%}\n.grip{position:absolute;top:0;left:0;right:0;height:14px;display:none;justify-content:center;align-items:center;opacity:0;transition:opacity .15s;;cursor:grab;z-index:2}\n.grip i{width:36px;height:5px;border-radius:3px;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.5)}\nbody.float .grip{display:flex}\nbody.float #pet:hover .grip{opacity:1}\n#cv{display:block;width:100%;aspect-ratio:1;cursor:grab;touch-action:none;background:transparent;border:0;padding:0}\n#cv.drag{cursor:grabbing}\n#cv:focus-visible{outline:2px dotted #fff;outline-offset:-4px}\n#gear{position:absolute;top:0;right:0;z-index:3;width:clamp(16px,34%,24px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:rgba(10,7,22,.82);color:#fff;cursor:pointer;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .2s}\n#gear svg{width:72%;height:72%;display:block}\n#gear.on,#gear:focus-visible{opacity:1;pointer-events:auto}\n#gear:focus-visible{outline:2px dotted #fff;outline-offset:1px}\n#stage #gear{display:none}\n.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\n.mini{font:700 11px/1 Tahoma,Verdana,sans-serif;color:var(--ink);background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);padding:4px 8px;cursor:pointer}\n.mini:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk)}\n.mini:focus-visible{outline:1px dotted #fff;outline-offset:1px}\n\n/* the picker: a small old-style window */\n#picker{position:fixed;inset:0;display:grid;place-items:center;padding:10px;overflow:auto}\n.win{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo),inset 1px 1px #e9ebee;padding:3px}\n.tbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(90deg,#1c0d96,#7a16b8 55%,#d81b9c);color:#fff;padding:4px 4px 4px 8px;}\n.tbar h1{margin:0;font-size:13px;font-weight:700}\n.tbar button{app-region:no-drag;-webkit-app-region:no-drag}\n.body{padding:8px;overflow:auto;min-height:0}\n.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}\n.cand{position:relative;padding:2px 2px 0;background:#0a0716;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);cursor:pointer;display:flex;flex-direction:column}\n.cand canvas{display:block;width:100%;aspect-ratio:1}\n.cand[aria-pressed=\"true\"]{outline:3px solid #1c0d96;outline-offset:1px}\n.cand:focus-visible{outline:2px dotted #000;outline-offset:2px}\n.r0{--rc:#8b8f99}.r1{--rc:#3ddc5a}.r2{--rc:#4aa3ff}.r3{--rc:#b56bff}.r4{--rc:#ff9a2e}\n.stars{display:block;margin:2px 1px 3px;height:16px;border:1px solid var(--rc);background:#15102a;color:var(--rc);font:12px/14px 'DotGothic16','Courier New',monospace;text-align:center;letter-spacing:.08em}\n.stars.r0{border-color:#3a3350}\n.info{margin:8px 0 0;padding:6px 8px;min-height:54px;background:#fff;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);user-select:text}\n.info b{font-size:14px}\n.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}\n.btn{font:700 13px/1.2 Tahoma,Verdana,Geneva,sans-serif;color:var(--ink);background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo),inset 1px 1px #e9ebee;padding:8px 16px;min-height:36px;cursor:pointer}\n.btn.main{box-shadow:inset -1px -1px var(--lo),inset 1px 1px #e9ebee,0 0 0 1px #000}\n.btn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk)}\n.btn:disabled{color:var(--lo);text-shadow:1px 1px 0 #fff;cursor:default}\n.btn:focus-visible{outline:1px dotted #000;outline-offset:-6px}\nfieldset{margin:10px 0 0;border:2px groove #eceef0;padding:4px 8px 8px}\n.opt{display:flex;gap:8px;align-items:flex-start;margin-top:6px;cursor:pointer}\n.opt input{width:16px;height:16px;margin:1px 0 0;flex:none}\n.opt small{display:block;color:#3a3c46}\n.opt.size{display:block;cursor:default}\n.opt.size input{display:block;width:100%;height:22px;margin:4px 0 0}\n.note{margin:8px 0 0;color:#3a3c46}\n@media(max-width:380px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}\n@media(prefers-reduced-motion:reduce){.grip,#gear{transition:none}.gl{animation:none}}\n\n\n/* inside OpenCode: only the digi's body takes the pointer, the rest of its box lets clicks through */\n#pet{z-index:1;pointer-events:none}\n#cv{pointer-events:none;cursor:default}\n#hit{position:absolute;left:17%;right:17%;top:9%;bottom:6%;cursor:grab;touch-action:none;pointer-events:auto;-webkit-app-region:no-drag}\n#hit.drag{cursor:grabbing}\n#stage #pet{position:relative;left:0!important;top:0!important}\n#stage #hit{cursor:pointer;z-index:7}\n#gear{-webkit-app-region:no-drag}\n#picker{z-index:10;background:rgba(5,3,12,.72);pointer-events:auto;-webkit-app-region:no-drag}\n.modal{pointer-events:auto;-webkit-app-region:no-drag}\n";
-const HTML = "<div id=\"pet\" hidden>\n  <div class=\"grip\" aria-hidden=\"true\"><i></i></div>\n  <canvas id=\"cv\" width=\"640\" height=\"640\" aria-hidden=\"true\"></canvas><div id=\"hit\" role=\"button\" aria-label=\"Your digi. Press to interact\"></div>\n  <button type=\"button\" id=\"gear\" aria-label=\"Settings\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"7.6\" stroke-width=\"4.4\" stroke-dasharray=\"2.98 2.98\"/><circle cx=\"12\" cy=\"12\" r=\"5.4\" stroke-width=\"2.6\"/></svg></button>\n  <p id=\"sr\" class=\"sr\" aria-live=\"polite\"></p>\n</div>\n\n<div id=\"picker\" hidden>\n  <section class=\"win\" aria-labelledby=\"pt\">\n    <header class=\"tbar\"><h1 id=\"pt\">digi.directory - companion for OpenCode</h1><button type=\"button\" class=\"mini\" id=\"close\" hidden>Done</button></header>\n    <div class=\"body\">\n      <div class=\"readout\" id=\"readout\">\n        <div class=\"live\">\n          <div class=\"hd\"><span id=\"sToken\"></span><span id=\"sStars\"></span></div>\n          <div id=\"stage\"></div>\n          <p id=\"sStatus\" aria-live=\"polite\"></p>\n          <h2 class=\"nm\" id=\"sName\"></h2>\n          <p id=\"sInfo\"></p>\n          <div class=\"sheet\" id=\"sheet\"></div>\n        </div>\n      </div>\n      <div class=\"row\">\n        <button type=\"button\" class=\"btn main\" id=\"gen\">Generate</button>\n        <button type=\"button\" class=\"btn\" id=\"keep\">Make this my digi</button>\n      </div>\n      <details id=\"unl\"><summary id=\"unlT\"></summary><p class=\"note\" id=\"unlFree\"></p><ul id=\"unlList\"></ul><p class=\"note\" id=\"unlWhere\"></p></details>\n      <details id=\"seedp\"><summary>Seed prompt</summary><pre id=\"seedText\"></pre></details>\n      <h2 class=\"h2\">History</h2>\n      <div class=\"grid\" id=\"grid\"></div>\n      <details id=\"opts\">\n        <summary>Settings</summary>\n        <label class=\"opt\"><input type=\"checkbox\" id=\"oSpeak\"><span>Let the model speak for it<small id=\"oSpeakNote\"></small></span></label>\n        <label class=\"opt\"><input type=\"checkbox\" id=\"oChat\"><span>Let it read my open chat<small id=\"oChatNote\"></small></span></label>\n        <label class=\"opt\" hidden><input type=\"checkbox\" id=\"oSess\"><span>Let it comment on my recent Claude Code sessions<small id=\"oSessNote\"></small></span></label>\n        <label class=\"opt\" hidden><input type=\"checkbox\" id=\"oTie\"><span>Stay with the Claude app<small id=\"oTieNote\"></small></span></label>\n        <label class=\"opt size\" for=\"oSize\"><span>Size<small id=\"oSizeNote\"></small></span><input type=\"range\" id=\"oSize\" min=\"50\" max=\"400\" step=\"10\"></label>\n        <p class=\"note\" id=\"floatNote\"></p>\n        <div class=\"row\"><button type=\"button\" class=\"btn\" id=\"bFloat\" hidden>Let it float</button></div>\n      </details>\n      <div class=\"row\"><button type=\"button\" class=\"btn\" id=\"install\" hidden>Install as app</button></div>\n      <p class=\"note\" id=\"installNote\"></p>\n    </div>\n  </section>\n</div>\n\n<div class=\"modal\" id=\"ask\" hidden>\n  <div class=\"win dlg\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"askt\" aria-describedby=\"askd\">\n    <header class=\"tbar\"><h2 id=\"askt\" style=\"margin:0;font-size:13px\"></h2></header>\n    <p id=\"askd\"></p>\n    <div class=\"dlgb\">\n      <span class=\"bk\"><button type=\"button\" class=\"btn main\" id=\"yes\">Yes, draw a new one</button><span aria-hidden=\"true\"><kbd>Enter</kbd><kbd>Space</kbd></span></span>\n      <span class=\"bk\"><button type=\"button\" class=\"btn\" id=\"no\">No, keep it</button><span aria-hidden=\"true\"><kbd>Esc</kbd></span></span>\n    </div>\n  </div>\n</div>";
+const CSS = "\n\n\n:host{--face:#c3c7cb;--hi:#ffffff;--lo:#7b7f88;--dk:#22232b;--ink:#15161c}\n*{box-sizing:border-box}\n\n.dgapp{color:var(--ink);font:13px/1.4 Tahoma,Verdana,Geneva,sans-serif;text-align:left;user-select:none;-webkit-user-select:none}\nbody.float{background:transparent}\nbody.float #picker{padding:0}\n.readout{--p:#9af;--pd:#668;--gl:rgba(120,160,255,.5);--bg:#0c0a22;position:relative;overflow:hidden;isolation:isolate;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:var(--bg);padding:10px 12px;font:15px/1.35 'DotGothic16','Courier New',monospace;color:var(--p)}\n.nm{margin:2px 0 0;font:inherit;font-size:22px;line-height:1.1;color:#fff}\n#sStatus{margin:0;min-height:20px;color:var(--pd);text-align:center}\n.gl{color:#7dfcff!important;animation:starjit .18s steps(2) infinite}\n@keyframes starjit{50%{transform:translateX(1px) skewX(-8deg)}}\n#seedp{margin-top:8px}\n#unl ul{margin:6px 0;padding-left:18px}\n#unl li{margin:2px 0}\n#seedp pre,#acc pre{margin:6px 0 0;max-height:160px;overflow:auto;white-space:pre-wrap;font:12px/1.4 'Courier New',monospace;user-select:text}\n.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(5,3,12,.7);padding:12px}\n.dlg{width:min(380px,100%)}\n.dlg p{margin:10px 8px}\n.dlgb{display:flex;flex-wrap:wrap;gap:10px;padding:0 8px 8px}\n.bk{display:flex;flex-direction:column;align-items:center;gap:4px}\nkbd{font:11px/1 Tahoma,Verdana,sans-serif;border:1px solid var(--lo);background:#fff;padding:2px 5px;margin:0 2px}\n.readout .hd{display:flex;justify-content:space-between;gap:8px;min-height:20px;color:var(--p)}\n#sStars{display:inline-block;color:var(--rc);letter-spacing:.08em}\n#stage{display:flex;justify-content:center;height:180px}\n#stage #pet{position:static;width:180px}\n#stage .grip{display:none!important}\n#stage #cv{cursor:pointer;position:relative;z-index:7}\n#sInfo{margin:0 0 6px;font-size:13px;color:var(--pd);user-select:text}\n.h2{margin:10px 0 4px;font-size:13px}\n.sheet{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--pd);font-size:13px;line-height:1.35}\n.sheet h3{margin:6px 0 2px;font:inherit;color:var(--pd)}\n.sheet h3:first-child{margin-top:0}\n.sheet p{margin:0}\n.stat{display:grid;grid-template-columns:52px 1fr 24px;gap:6px;align-items:center}\n.stat i{display:block;height:8px;background:#221a3c}\n.stat i b{display:block;height:100%;background:var(--tc,#7fd3ff)}\n.stat span:last-child{text-align:right}\n.play{position:relative;z-index:7;display:block;width:100%;text-align:left;font:inherit;color:inherit;text-shadow:inherit;background:none;border:1px solid var(--pd);padding:2px 5px;margin:2px 0;cursor:pointer}\n.play:hover{border-color:var(--tc,#7fd3ff)}\n.play:focus-visible{outline:1px dotted #fff;outline-offset:1px}\n.play small{display:block;color:var(--pd);font-size:12px}\n.odds{display:flex;justify-content:space-between;gap:8px}\n.odds span:last-child{color:var(--pd)}\n@media(max-width:440px){.sheet{grid-template-columns:1fr}}\n#grid{grid-template-columns:repeat(6,minmax(0,1fr));max-height:100px;overflow:auto;padding:2px}\n.cand.mine{border-color:#ffd24a}\n.cand.mine::after{content:\"MINE\";position:absolute;top:2px;left:2px;font:700 9px/1 Tahoma,Verdana,sans-serif;color:#15161c;background:#ffd24a;padding:2px 3px}\ndetails{margin-top:10px;border:2px groove #eceef0;padding:4px 8px 8px}\nsummary{font-weight:700;cursor:pointer}\n[hidden]{display:none!important}\n\n/* the pet: just the digi, in a box you can drag */\n#pet{position:fixed;left:0;top:0;width:var(--size,190px);touch-action:none}\nbody.float #pet{left:0!important;top:0!important;width:100%}\n.grip{position:absolute;top:0;left:0;right:0;height:14px;display:none;justify-content:center;align-items:center;opacity:0;transition:opacity .15s;;cursor:grab;z-index:2}\n.grip i{width:36px;height:5px;border-radius:3px;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.5)}\nbody.float .grip{display:flex}\nbody.float #pet:hover .grip{opacity:1}\n#cv{display:block;width:100%;aspect-ratio:1;cursor:grab;touch-action:none;background:transparent;border:0;padding:0}\n#cv.drag{cursor:grabbing}\n#cv:focus-visible{outline:2px dotted #fff;outline-offset:-4px}\n#gear{position:absolute;top:0;right:0;z-index:3;width:clamp(16px,34%,24px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:rgba(10,7,22,.82);color:#fff;cursor:pointer;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .2s}\n#gear svg{width:72%;height:72%;display:block}\n#gear.on,#gear:focus-visible{opacity:1;pointer-events:auto}\n#gear:focus-visible{outline:2px dotted #fff;outline-offset:1px}\n#stage #gear{display:none}\n.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\n.mini{font:700 11px/1 Tahoma,Verdana,sans-serif;color:var(--ink);background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);padding:4px 8px;cursor:pointer}\n.mini:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk)}\n.mini:focus-visible{outline:1px dotted #fff;outline-offset:1px}\n\n/* the picker: a small old-style window */\n#picker{position:fixed;inset:0;display:grid;place-items:center;padding:10px;overflow:auto}\n.win{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo),inset 1px 1px #e9ebee;padding:3px}\n.tbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(90deg,#1c0d96,#7a16b8 55%,#d81b9c);color:#fff;padding:4px 4px 4px 8px;}\n.tbar h1{margin:0;font-size:13px;font-weight:700}\n.tbar button{app-region:no-drag;-webkit-app-region:no-drag}\n.body{padding:8px;overflow:auto;min-height:0}\n.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}\n.cand{position:relative;padding:2px 2px 0;background:#0a0716;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);cursor:pointer;display:flex;flex-direction:column}\n.cand canvas{display:block;width:100%;aspect-ratio:1}\n.cand[aria-pressed=\"true\"]{outline:3px solid #1c0d96;outline-offset:1px}\n.cand:focus-visible{outline:2px dotted #000;outline-offset:2px}\n.r0{--rc:#8b8f99}.r1{--rc:#3ddc5a}.r2{--rc:#4aa3ff}.r3{--rc:#b56bff}.r4{--rc:#ff9a2e}\n.stars{display:block;margin:2px 1px 3px;height:16px;border:1px solid var(--rc);background:#15102a;color:var(--rc);font:12px/14px 'DotGothic16','Courier New',monospace;text-align:center;letter-spacing:.08em}\n.stars.r0{border-color:#3a3350}\n.info{margin:8px 0 0;padding:6px 8px;min-height:54px;background:#fff;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);user-select:text}\n.info b{font-size:14px}\n.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}\na.btn{text-decoration:none;color:inherit;display:inline-block}\n.btn{font:700 13px/1.2 Tahoma,Verdana,Geneva,sans-serif;color:var(--ink);background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo),inset 1px 1px #e9ebee;padding:8px 16px;min-height:36px;cursor:pointer}\n.btn.main{box-shadow:inset -1px -1px var(--lo),inset 1px 1px #e9ebee,0 0 0 1px #000}\n.btn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk)}\n.btn:disabled{color:var(--lo);text-shadow:1px 1px 0 #fff;cursor:default}\n.btn:focus-visible{outline:1px dotted #000;outline-offset:-6px}\nfieldset{margin:10px 0 0;border:2px groove #eceef0;padding:4px 8px 8px}\n.opt{display:flex;gap:8px;align-items:flex-start;margin-top:6px;cursor:pointer}\n.opt input{width:16px;height:16px;margin:1px 0 0;flex:none}\n.opt small{display:block;color:#3a3c46}\n.opt.size{display:block;cursor:default}\n.opt.size input{display:block;width:100%;height:22px;margin:4px 0 0}\n.note{margin:8px 0 0;color:#3a3c46}\n@media(max-width:380px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}\n@media(prefers-reduced-motion:reduce){.grip,#gear{transition:none}.gl{animation:none}}\n\n\n/* inside OpenCode: only the digi's body takes the pointer, the rest of its box lets clicks through */\n#pet{z-index:1;pointer-events:none}\n#cv{pointer-events:none;cursor:default}\n#hit{position:absolute;left:17%;right:17%;top:9%;bottom:6%;cursor:grab;touch-action:none;pointer-events:auto;-webkit-app-region:no-drag}\n#hit.drag{cursor:grabbing}\n#stage #pet{position:relative;left:0!important;top:0!important}\n#stage #hit{cursor:pointer;z-index:7}\n#gear{-webkit-app-region:no-drag}\n#picker{z-index:10;background:rgba(5,3,12,.72);pointer-events:auto;-webkit-app-region:no-drag}\n.modal{pointer-events:auto;-webkit-app-region:no-drag}\n";
+const HTML = "<div id=\"pet\" hidden>\n  <div class=\"grip\" aria-hidden=\"true\"><i></i></div>\n  <canvas id=\"cv\" width=\"640\" height=\"640\" aria-hidden=\"true\"></canvas><div id=\"hit\" role=\"button\" aria-label=\"Your digi. Press to interact\"></div>\n  <button type=\"button\" id=\"gear\" aria-label=\"Settings\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"7.6\" stroke-width=\"4.4\" stroke-dasharray=\"2.98 2.98\"/><circle cx=\"12\" cy=\"12\" r=\"5.4\" stroke-width=\"2.6\"/></svg></button>\n  <p id=\"sr\" class=\"sr\" aria-live=\"polite\"></p>\n</div>\n\n<div id=\"picker\" hidden>\n  <section class=\"win\" aria-labelledby=\"pt\">\n    <header class=\"tbar\"><h1 id=\"pt\">digi.directory - companion for OpenCode</h1><button type=\"button\" class=\"mini\" id=\"close\" hidden>Done</button></header>\n    <div class=\"body\">\n      <div class=\"readout\" id=\"readout\">\n        <div class=\"live\">\n          <div class=\"hd\"><span id=\"sToken\"></span><span id=\"sStars\"></span></div>\n          <div id=\"stage\"></div>\n          <p id=\"sStatus\" aria-live=\"polite\"></p>\n          <h2 class=\"nm\" id=\"sName\"></h2>\n          <p id=\"sInfo\"></p>\n          <div class=\"sheet\" id=\"sheet\"></div>\n        </div>\n      </div>\n      <div class=\"row\">\n        <button type=\"button\" class=\"btn main\" id=\"gen\">Generate</button>\n        <button type=\"button\" class=\"btn\" id=\"keep\">Make this my digi</button>\n      </div>\n      <details id=\"unl\"><summary id=\"unlT\"></summary><p class=\"note\" id=\"unlFree\"></p><ul id=\"unlList\"></ul><p class=\"note\" id=\"unlWhere\"></p></details>\n      <details id=\"acc\"><summary>digi.directory</summary><p class=\"note\" id=\"accNote\"></p><pre id=\"accCode\" hidden></pre><div class=\"row\" id=\"accList\"></div><div class=\"row\" id=\"accRow\"></div></details>\n      <details id=\"seedp\"><summary>Seed prompt</summary><pre id=\"seedText\"></pre></details>\n      <h2 class=\"h2\">History</h2>\n      <div class=\"grid\" id=\"grid\"></div>\n      <details id=\"opts\">\n        <summary>Settings</summary>\n        <label class=\"opt\"><input type=\"checkbox\" id=\"oSpeak\"><span>Let the model speak for it<small id=\"oSpeakNote\"></small></span></label>\n        <label class=\"opt\"><input type=\"checkbox\" id=\"oChat\"><span>Let it read my open chat<small id=\"oChatNote\"></small></span></label>\n        <label class=\"opt\" hidden><input type=\"checkbox\" id=\"oSess\"><span>Let it comment on my recent Claude Code sessions<small id=\"oSessNote\"></small></span></label>\n        <label class=\"opt\" hidden><input type=\"checkbox\" id=\"oTie\"><span>Stay with the Claude app<small id=\"oTieNote\"></small></span></label>\n        <label class=\"opt size\" for=\"oSize\"><span>Size<small id=\"oSizeNote\"></small></span><input type=\"range\" id=\"oSize\" min=\"50\" max=\"400\" step=\"10\"></label>\n        <p class=\"note\" id=\"floatNote\"></p>\n        <div class=\"row\"><button type=\"button\" class=\"btn\" id=\"bFloat\" hidden>Let it float</button></div>\n      </details>\n      <div class=\"row\"><button type=\"button\" class=\"btn\" id=\"install\" hidden>Install as app</button></div>\n      <p class=\"note\" id=\"installNote\"></p>\n    </div>\n  </section>\n</div>\n\n<div class=\"modal\" id=\"ask\" hidden>\n  <div class=\"win dlg\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"askt\" aria-describedby=\"askd\">\n    <header class=\"tbar\"><h2 id=\"askt\" style=\"margin:0;font-size:13px\"></h2></header>\n    <p id=\"askd\"></p>\n    <div class=\"dlgb\">\n      <span class=\"bk\"><button type=\"button\" class=\"btn main\" id=\"yes\">Yes, draw a new one</button><span aria-hidden=\"true\"><kbd>Enter</kbd><kbd>Space</kbd></span></span>\n      <span class=\"bk\"><button type=\"button\" class=\"btn\" id=\"no\">No, keep it</button><span aria-hidden=\"true\"><kbd>Esc</kbd></span></span>\n    </div>\n  </div>\n</div>";
 
-// host: { root, app, load(), save(json), sample(prompt), messages() }
+// host: { root, app, load(), save(json), loadAccount(), saveAccount(json), sample(prompt), messages() }
 function mount(host) {
   const root = host.root, app = host.app, offs = [];
   let dead = false;
@@ -448,12 +448,31 @@ const STAGE = {
 const stageOf=s=>STAGE[s]?s:"AI";
 // what a digi says with no model: the stage's phrases, then its own
 const stageBank=(d,stage)=>STAGE[d.free?"AI":stageOf(stage)].w.concat(d.bank);
-// Who a companion shows. With nobody signed in to digi.directory, every seed goes through the free generator and the
-// digi is at the AI stage. Platforms never call a generator themselves: they ask here, so the rule lives in one place.
-function digiFrom(seed){
+// Who a companion shows. This is the wall between free and owned. With nobody signed in to digi.directory, every seed
+// goes through the free generator and the digi is at the AI stage. Only a digi that digi.directory says the owner
+// holds goes through makeDigi, with the stage digi.directory gave it. Platforms never call a generator themselves:
+// they ask here, so the rule lives in one place.
+// owned: {token_id, seed, stage} as the account layer holds it, or nothing for the free digi of seed.
+function digiFrom(seed,owned){
+  if(owned){
+    const d=makeDigi(owned.seed>>>0);
+    d.token=String(owned.token_id);d.owned=true;d.stage=stageOf(owned.stage);
+    return d;
+  }
   const d=makeFreeDigi(seed>>>0);
   d.stage="AI";
   return d;
+}
+// What a stage changes besides the voice. Cosmetic only.
+// AGI and ASI cast a move on a click more often than AI does.
+const castChance=d=>d.stage==="AI"?.22:.36;
+// ASI: every few seconds a bright line moves down the screen of its head. Inside the screen and nowhere else.
+// sg is the small glitch of this frame, which wins when it lights a row of its own.
+function litRow(d,t,sg){
+  if(sg&&sg.row>=0)return sg.row;
+  if(d.stage!=="ASI")return -1;
+  const ph=(t%7)/1.4;
+  return ph<1?d.scr.y0+Math.floor(ph*(d.scr.y1-d.scr.y0+1)):-1;
 }
 // what it says with no model: its stage's phrases, then its own
 const bankOf=d=>stageBank(d,d.stage);
@@ -473,6 +492,195 @@ const UNLOCKS={
   where:"Spawning is not open yet. Watch digi.directory."
 };
 const unlocksText=()=>[UNLOCKS.free,""].concat(UNLOCKS.lines.map(l=>"- "+l),["",UNLOCKS.where]).join("\n");
+// The account layer: everything a companion does with digi.directory, for every platform. A platform hands it a way
+// to send a request, a place to keep a small piece of text and a clock, and calls beat() now and then.
+//
+// The rules it holds to, in one place:
+// - With nobody signed in and no pairing under way, it sends nothing. send() is only ever reached through call(),
+//   and call() refuses unless there is a pass or a pairing the owner started.
+// - It talks to digi.directory's platform routes and nowhere else.
+// - It sends the pairing's platform name, the pass, a digi's token id and token counts. Nothing else exists to send:
+//   no chat text, prompt or file name ever reaches this file.
+// - It never sees a wallet, a signature or a key. Signing in happens on digi.directory, in the owner's browser.
+// - A free digi has no token id, so nothing it does can be counted: count() drops anything with no owned digi active.
+const DIRECTORY = "https://digi.directory";
+const PLATFORM_NAMES = {"claude-desktop":"Claude desktop app","claude-code":"Claude Code","opencode-desktop":"OpenCode Desktop","opencode-terminal":"OpenCode terminal"};
+// a staging or local service can be named by the owner. Anything else falls back to digi.directory
+const directoryBase = u => { u = String(u || "").replace(/\/+$/, ""); return /^https:\/\/[a-z0-9.-]+(:\d+)?$/.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(u) ? u : DIRECTORY };
+// what digi.directory says about one digi, checked before anything is drawn from it
+function cleanOwned(x) {
+  if (!x || typeof x !== "object") return null;
+  const id = String(x.token_id), seed = Number(x.seed), gv = Number(x.generator_version), total = Number(x.total);
+  if (!/^\d{1,78}$/.test(id) || !/^\d{1,10}$/.test(String(x.seed)) || !(seed >= 0 && seed <= 4294967295) || !Number.isInteger(gv)) return null;
+  return {token_id: id, seed: seed >>> 0, generator_version: gv, stage: stageOf(x.stage), total: total >= 0 ? Math.floor(total) : 0};
+}
+
+// host: { platform, base?, send(method, url, headers, body) -> Promise<{status, text}>, load() -> text or a promise of it,
+//         save(text), now() -> ms, changed?() }
+function makeAccount(host) {
+  const base = directoryBase(host.base), api = base + "/api/v1/platform/";
+  const fresh = () => ({v: 1, at: 0, pass: null, digis: [], settings: null, active: null, syncedAt: 0, stale: false});
+  let S = fresh(), loaded = false;
+  // kept in memory only: a pairing under way, counts not yet reported, and the report being sent
+  let pairing = null, tally = {}, sending = null, offline = false, note = "", lastReport = 0, quietUntil = 0, earlyBy = 300000 + Math.random() * 600000;
+  let chain = Promise.resolve();
+  // one request at a time: a renewal changes both codes, so two at once would cut the pass off
+  const lock = fn => { const p = chain.then(fn, fn); chain = p.catch(() => {}); return p };
+  const changed = () => { try { host.changed && host.changed() } catch (e) {} };
+
+  async function reload() {
+    let t = ""; try { t = await host.load() } catch (e) {}
+    let o = null; try { o = t ? JSON.parse(t) : null } catch (e) {}
+    if (o && o.v === 1 && (!loaded || (o.at || 0) > S.at)) {
+      const p = o.pass && typeof o.pass.a === "string" && typeof o.pass.r === "string" ? {a: o.pass.a, r: o.pass.r, exp: +o.pass.exp || 0, rexp: +o.pass.rexp || 0} : null;
+      S = {v: 1, at: +o.at || 0, pass: p, digis: p && Array.isArray(o.digis) ? o.digis.map(cleanOwned).filter(Boolean) : [], settings: p && o.settings && typeof o.settings === "object" ? o.settings : null,
+        active: p && o.active != null ? String(o.active) : null, syncedAt: +o.syncedAt || 0, stale: !!o.stale};
+    } else if (!o && loaded && S.pass) { /* the saved copy went away under us: keep what is in memory */ }
+    loaded = true;
+  }
+  function keep() { S.at = Math.max(host.now(), S.at + 1); try { host.save(JSON.stringify(S)) } catch (e) {} }
+  function forget(why) { S = fresh(); S.at = host.now(); tally = {}; sending = null; pairing = null; offline = false; note = why || ""; try { host.save(JSON.stringify(S)) } catch (e) {} changed() }
+
+  // the only way out. Returns {status, json} or {status: 0} when digi.directory could not be reached
+  async function call(method, path, body, bearer) {
+    if (!S.pass && !pairing) return {status: 0, json: null, refused: true};
+    const headers = {};
+    if (body !== undefined) headers["content-type"] = "application/json";
+    if (bearer) headers.authorization = "Bearer " + bearer;
+    try {
+      const r = await host.send(method, api + path, headers, body === undefined ? undefined : JSON.stringify(body));
+      let json = null; try { json = r.text ? JSON.parse(r.text) : null } catch (e) {}
+      const status = +r.status || 0;
+      if (status >= 500 || status === 0) { offline = true; return {status: 0, json: null} }
+      offline = false;
+      return {status, json, code: json && json.error && json.error.code};
+    } catch (e) { offline = true; return {status: 0, json: null} }
+  }
+  const takePass = p => { if (!p || typeof p.access_token !== "string" || typeof p.refresh_token !== "string") return false;
+    const now = host.now(); S.pass = {a: p.access_token, r: p.refresh_token, exp: now + (+p.expires_in || 3600) * 1000, rexp: now + (+p.refresh_expires_in || 2592000) * 1000}; keep(); return true };
+
+  // renews the pass. The new pair is saved before it is used. Returns true when there is a pass to use
+  async function renew(margin) {
+    await reload();                                   // another window of the same platform may have renewed it already
+    if (!S.pass) return false;
+    if (S.pass.exp - host.now() > margin) return true;
+    const r = await call("POST", "pass/refresh", {refresh_token: S.pass.r});
+    if (r.status === 200 && r.json && takePass(r.json.pass)) return true;
+    if (r.status === 401) { forget("digi.directory signed this platform out. Pair again to get your digi back."); return false }
+    return false;                                     // unreachable or busy: keep the pass and the cached digi
+  }
+  // a call with the pass, renewed first when it is close to running out and once more if the server says it ran out
+  async function authed(method, path, body) {
+    if (!S.pass) return {status: 0, json: null, refused: true};
+    if (S.pass.exp - host.now() < earlyBy) await renew(earlyBy);
+    if (!S.pass) return {status: 401, json: null};
+    let r = await call(method, path, body, S.pass.a);
+    if (r.status === 401 && r.code === "pass_expired") { S.pass.exp = 0; keep(); if (await renew(60000)) r = await call(method, path, body, S.pass.a) }
+    if (r.status === 401 && S.pass) forget("digi.directory signed this platform out. Pair again to get your digi back.");
+    if (r.status === 429) quietUntil = host.now() + 60000;
+    return r;
+  }
+
+  function takeDigis(j) {
+    if (!j || !Array.isArray(j.digis)) return;
+    S.digis = j.digis.map(cleanOwned).filter(Boolean);
+    S.stale = !!j.stale;
+    if (j.settings && typeof j.settings === "object") S.settings = j.settings;
+    // a digi that was sold is simply missing: it goes, and so does anything counted for it
+    if (!S.digis.some(d => d.token_id === S.active)) { const first = S.digis.find(d => d.generator_version === GEN_VERSION); S.active = first ? first.token_id : null }
+    for (const id in tally) if (!S.digis.some(d => d.token_id === id)) delete tally[id];
+    S.syncedAt = host.now(); keep(); changed();
+  }
+  const sync = () => lock(async () => {
+    await reload();
+    if (!S.pass) return "signed_out";
+    const r = await authed("GET", "digis");
+    if (r.status === 200) { takeDigis(r.json); return "ok" }
+    return S.pass ? "offline" : "signed_out";
+  });
+
+  // sends what was counted for one digi. The same report id goes out again until it is answered, so a retry is never counted twice
+  const flush = () => lock(async () => {
+    if (!S.pass || host.now() < quietUntil) return;
+    if (!sending) {
+      const id = Object.keys(tally).find(k => tally[k] > 0); if (!id) return;
+      sending = {report_id: "r" + host.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12), token_id: id, tokens: Math.min(1000000000, Math.floor(tally[id]))};
+      delete tally[id];
+    }
+    lastReport = host.now();
+    const r = await authed("POST", "activity", sending);
+    if (r.status === 0) return;                       // unreachable: the same report waits for the next beat
+    const sent = sending; sending = null;
+    if (r.status === 200 && r.json) {
+      const d = S.digis.find(x => x.token_id === sent.token_id);
+      if (d) { const was = d.stage; d.stage = stageOf(r.json.stage); if (r.json.total >= 0) d.total = Math.floor(+r.json.total); if (r.json.settings) S.settings = r.json.settings; keep(); if (was !== d.stage) note = "grew:" + d.stage; changed() }
+    } else if (r.status === 403 && S.pass) {            // not_your_digi: it left the account
+      const g = await authed("GET", "digis"); if (g.status === 200) takeDigis(g.json);
+    }
+  });
+
+  return {
+    base,
+    // read the saved state. Sends nothing
+    async init() { await reload(); return this.view() },
+    signedIn: () => !!S.pass,
+    // the digi to show, as digi.directory gave it, or null for the free digi
+    owned() { if (!S.pass) return null; const d = S.digis.find(x => x.token_id === S.active); return d && d.generator_version === GEN_VERSION ? d : null },
+    view() {
+      return {signedIn: !!S.pass, offline, stale: S.stale, digis: S.digis.slice(), active: S.active, settings: S.settings, syncedAt: S.syncedAt, note,
+        pairing: pairing ? {user_code: pairing.user_code, uri: pairing.uri, until: pairing.until} : null};
+    },
+    takeNote() { const n = note; note = ""; return n },
+    // the owner chose to sign in: this is the first request a companion ever makes
+    pairStart: () => lock(async () => {
+      if (S.pass) return {ok: false, why: "signed_in"};
+      pairing = {device: "", user_code: "", uri: "", until: host.now() + 600000, interval: 5000, next: 0};
+      const r = await call("POST", "pair/start", {platform: host.platform, install_name: PLATFORM_NAMES[host.platform] || "digi"});
+      const j = r.json;
+      if (r.status !== 200 || !j || typeof j.device_code !== "string" || typeof j.user_code !== "string") { pairing = null; changed(); return {ok: false, why: r.status === 0 ? "offline" : r.status === 429 ? "busy" : "refused"} }
+      const uri = typeof j.verification_uri === "string" && j.verification_uri.startsWith(base + "/") ? j.verification_uri : base + "/account/#pair";
+      pairing = {device: j.device_code, user_code: j.user_code.slice(0, 16), uri, until: host.now() + (+j.expires_in || 600) * 1000, interval: Math.max(2, +j.interval || 5) * 1000, next: host.now() + Math.max(2, +j.interval || 5) * 1000};
+      changed();
+      return {ok: true, user_code: pairing.user_code, uri};
+    }),
+    pairCancel() { pairing = null; changed() },
+    // one look at whether the owner approved. "pending", "approved", "denied", "expired", "offline" or "idle"
+    pairPoll: () => lock(async () => {
+      if (!pairing || !pairing.device) return "idle";
+      if (host.now() > pairing.until) { pairing = null; changed(); return "expired" }
+      pairing.next = host.now() + pairing.interval;
+      const r = await call("POST", "pair/poll", {device_code: pairing.device});
+      if (!pairing) return "idle";
+      if (r.status === 200 && r.json && r.json.status === "approved" && takePass(r.json.pass)) {
+        pairing = null; note = ""; changed();
+        const g = await authed("GET", "digis"); if (g.status === 200) takeDigis(g.json);
+        return "approved";
+      }
+      if (r.status === 403) { pairing = null; changed(); return "denied" }
+      if (r.status === 410 || r.status === 404) { pairing = null; changed(); return "expired" }
+      if (r.status === 429) pairing.next = host.now() + pairing.interval * 2;
+      return r.status === 0 ? "offline" : "pending";
+    }),
+    sync,
+    // pick which of the owner's digis this platform shows
+    choose(tokenId) { tokenId = String(tokenId); if (!S.pass || !S.digis.some(d => d.token_id === tokenId && d.generator_version === GEN_VERSION)) return false; S.active = tokenId; keep(); changed(); return true },
+    // tokens used while the active digi was on screen. With a free digi on screen this does nothing at all
+    count(tokens) { const d = this.owned(); tokens = Math.floor(+tokens); if (!d || !(tokens > 0)) return false; tally[d.token_id] = Math.min(1000000000, (tally[d.token_id] || 0) + tokens); return true },
+    pending: () => Object.values(tally).reduce((a, b) => a + b, 0) + (sending ? sending.tokens : 0),
+    // call every few seconds. It polls a pairing, reports about once a minute and looks at ownership every ten minutes
+    async beat() {
+      const now = host.now();
+      if (pairing) { if (pairing.device && now >= pairing.next) return this.pairPoll(); return "pairing" }
+      if (!S.pass) return "free";
+      if ((sending || Object.keys(tally).length) && now - lastReport >= 60000) await flush();
+      if (S.pass && now - S.syncedAt >= 600000 && now >= quietUntil) { quietUntil = now + 30000; await sync() }
+      return S.pass ? "signed_in" : "free";
+    },
+    flush,
+    // signs this platform out: tells digi.directory if it can, then forgets everything it held
+    signOut: () => lock(async () => { if (S.pass) await call("POST", "pass/revoke", undefined, S.pass.a); forget(""); return true }),
+  };
+}
 const ODDS=[.55,.27,.12,.05,.01];
 const ANT_ODDS={"rabbit ears":.3,"mast":.2,"loop":.15,"handle":.15,"dish":.1,"no antenna":.1};
 const SET_ODDS={"Wide head":.5,"Cube head":.25,"Slim head":.25};
@@ -795,11 +1003,14 @@ if(!Array.isArray(state.hist))state.hist=[];
 state.hist=state.hist.filter(x=>Number.isFinite(x)).map(x=>x>>>0).slice(0,48);
 if(state.seed!==null&&!state.hist.includes(state.seed>>>0))state.hist.unshift(state.seed>>>0);
 const save=()=>{try{host.save(JSON.stringify(state))}catch(e){}};
+// the digi.directory account, set up further down. Until its owner signs in it sends nothing
+let acct=null;
 
 /* ---------- the digi on screen ---------- */
 let cur=null, lastDraw=0, nextBlink=0, blinkEnd=0, speech=null, nextTalk=0, play=null, queue=[], nextMove=0, thinking=false;
 function setDigi(seed){
-  cur=digiFrom(seed>>>0);
+  // a spawned digi floats in place of the free one. In the generator every digi shown is a free one
+  cur=digiFrom(seed>>>0,!studio&&acct?acct.owned():null);
   const now=performance.now();
   speech=null;play=null;queue=[];sayNext=null;angryUntil=0;clicks=[];ambNext=now+3500;ambUntil=0;nextTalk=now+2500;nextMove=now+20000+Math.random()*30000;
   const d=cur, movePlay=n=>{const u=d.ups.find(x=>ATT[x].move===n);return {kind:"move",name:n,dur:1500,att:u||null}};
@@ -807,7 +1018,7 @@ function setDigi(seed){
     .concat(d.skills.map((k,i)=>[i<d.ups.length?{kind:"att",key:d.ups[i],name:k.n,dur:1800}:k.n.endsWith(" aura")?{kind:"aura",name:k.n,dur:2400}:{kind:"glitch",name:k.n,dur:2000}]),
             d.combos.map(c=>c.steps.map(movePlay).concat([{kind:"fin",name:c.n,dur:1900}])));
   hit.setAttribute("aria-label",`${d.name}, your digi. Press to interact`);
-  if(cur.seed===state.seed){drawIcon();setTray()}
+  if(cur.owned||cur.seed===state.seed){drawIcon();setTray()}
 }
 // A line never cuts off what is already on screen: if the digi is mid-line or mid-move it waits its turn (one line waits, the newest).
 let sayNext=null;
@@ -868,7 +1079,7 @@ function frame(now){
   const bob=still?0:Math.round(Math.sin(t*2.2)*1.2)*CELL*.5;
 
   octx.clearRect(0,0,640,640);
-  paint(octx,d,{cell:CELL,ox:OX,oy:OX+bob,ab:(studio?3:2)+(d.rar===4?k*5:0),rev,face,say:speech&&!still?speech:null,pulse:still?.3:Math.max(k,(Math.sin(t*4)+1)/4),shift,flick:!still,gl:sg?sg.row:-1});
+  paint(octx,d,{cell:CELL,ox:OX,oy:OX+bob,ab:(studio?3:2)+(d.rar===4?k*5:0),rev,face,say:speech&&!still?speech:null,pulse:still?.3:Math.max(k,(Math.sin(t*4)+1)/4),shift,flick:!still,gl:still?-1:litRow(d,t,sg)});
   ctx.clearRect(0,0,640,640);
   const is=(kind,key)=>play&&play.kind===kind&&(key===undefined||play.key===key);
   const cast=front=>{
@@ -962,6 +1173,8 @@ async function askClaude(){
     const r=await sample(input,{modelTier:"quick",cache:false});
     sampleOk=true;
     const line=clean(r&&r.text);
+    // growth: this page cannot see what the app's chats use, so it counts its own lines, at about four letters a token
+    if(countLines&&acct&&d.owned&&!studio)acct.count(Math.ceil((input.length+line.length)/4));
     if(d!==cur)return;
     if(line)sayLine(line,line===line.toUpperCase()&&/[A-Z]/.test(line));else stock();
   }catch(e){
@@ -1354,7 +1567,7 @@ const poke=()=>{
   if(clicks.length>=4){if(!busy())sayLine(yell(),true);return}
   // whatever it is doing, it finishes first
   if(busy())return;
-  if(Math.random()<.22)doMove();else askClaude();
+  if(Math.random()<castChance(cur))doMove();else askClaude();
 };
 hit.addEventListener("click",poke);
 hit.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();poke()}});
@@ -1392,6 +1605,91 @@ $("bFloat").addEventListener("click",()=>{
   else applyWindow(true);
 });
 $("install").addEventListener("click",()=>{desktop&&desktop.install.request().catch(()=>{})});
+
+
+/* ---------- digi.directory: a spawned digi, by a code its owner types on the site ---------- */
+// Nothing here runs a request until the owner presses "Sign in with a code". The wallet stays on digi.directory:
+// this page gets a pass and the digi's seed, and sends back how many tokens were used while it floated. No chat text.
+const ACCT_KEY="digi.account", ACCT_PLATFORM="opencode-desktop";
+let countLines=true, acctVia="", acctBlocked=false, acctMsg="", acctShown="", acctTimer=0;
+const cq=s=>'"'+String(s).replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/\n/g,"\\n").replace(/\r/g,"\\r").replace(/\t/g,"\\t")+'"';
+async function acctSend(method,url,headers,body){
+  if(acctVia!=="curl"){
+    try{
+      const r=await fetch(url,{method,headers,body,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"});
+      acctVia="fetch";acctBlocked=false;return {status:r.status,text:await r.text()};
+    }catch(e){if(acctVia==="fetch"||!(desktop&&desktop.childProcess)){acctBlocked=acctVia!=="fetch";throw e}}
+  }
+  // Inside Claude a page may not call another site. The installed app can, with full access, through the computer's own curl.
+  // The request goes in on standard input, so the pass is never on a command line.
+  if((await desktop.permissions.state("full-access"))!=="granted"){acctBlocked=true;throw new Error("blocked")}
+  const cfg=["url = "+cq(url),"request = "+cq(method)].concat(Object.keys(headers).map(k=>"header = "+cq(k+": "+headers[k])),body!==undefined?["data = "+cq(body)]:[],['write-out = "\\n%{http_code}"']).join("\n")+"\n";
+  const r=await desktop.childProcess.exec("curl -sS -m 20 --proto =https -K -",{input:cfg,timeout:25000});
+  const out=String(r&&r.stdout||""), i=out.lastIndexOf("\n"), status=+out.slice(i+1)||0;
+  if(!status)throw new Error("curl");
+  acctVia="curl";acctBlocked=false;return {status,text:out.slice(0,i)};
+}
+function acctChanged(){
+  const o=acct.owned(), key=o?o.token_id+":"+o.stage:"free";
+  if(key!==acctShown){acctShown=key;if(!studio&&state.seed!==null)setDigi(state.seed)}
+  renderAcct();
+}
+function acctAfter(what){
+  const o=acct.owned();
+  if(what==="approved")acctMsg=o?"":"Signed in. No spawned digi in this account yet, so your free digi stays.";
+  else if(what==="denied")acctMsg="digi.directory refused the sign-in.";
+  else if(what==="expired")acctMsg="The sign-in code ran out. Start again.";
+  const note=acct.takeNote();
+  if(note.startsWith("grew:")){if(!studio&&cur&&cur.owned)sayLine(STAGE[cur.stage].w[0],false)}
+  else if(note)acctMsg=note;
+  acctChanged();
+}
+async function acctSignIn(){
+  acctMsg="";
+  let p=await acct.pairStart();
+  // the installed app can ask for full access once, here, because its owner just pressed the button
+  if(!p.ok&&acctBlocked&&inApp()&&desktop.childProcess){
+    try{
+      let perm=await desktop.permissions.state("full-access");
+      if(perm==="prompt")perm=(await desktop.permissions.request(["full-access"]))["full-access"];
+      if(perm==="granted")p=await acct.pairStart();
+    }catch(e){}
+  }
+  if(!p.ok)acctMsg=acctBlocked?"digi.directory could not be reached from this window."
+    :p.why==="offline"?"digi.directory could not be reached. Try again later.":"digi.directory did not start a sign-in. Try again in a minute.";
+  renderAcct();
+}
+function renderAcct(){
+  const v=acct.view(), row=$("accRow"), list=$("accList"), code=$("accCode");
+  row.textContent="";list.textContent="";code.hidden=true;
+  const btn=(to,label,fn,main)=>{const b=document.createElement("button");b.type="button";b.className="btn"+(main?" main":"");b.textContent=label;b.addEventListener("click",fn);to.appendChild(b);return b};
+  if(v.pairing&&v.pairing.user_code){
+    $("accNote").textContent="Open the page below in your browser, connect your wallet there, and enter this code. It lasts 10 minutes. This plugin never asks for your wallet, a signature or a key.";
+    code.hidden=false;code.textContent=v.pairing.user_code+"\n"+v.pairing.uri;
+    const a=document.createElement("a");a.className="btn main";a.href=v.pairing.uri;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open digi.directory";row.appendChild(a);
+    btn(row,"Cancel",()=>{acct.pairCancel()});
+  }else if(v.signedIn){
+    $("accNote").textContent=(v.offline?"digi.directory could not be reached. Showing the last digi it knew. ":"")+(acctMsg?acctMsg+" ":"")
+      +(v.digis.length?"Pick the spawned digi that floats here. It grows with the tokens used while it floats, on this platform only.":"No spawned digi in this account yet, so your free digi stays.");
+    v.digis.forEach(o=>{
+      const ok=o.generator_version===GEN_VERSION, name=ok?digiFrom(0,o).name:"needs a newer version";
+      const b=btn(list,"#"+o.token_id+" "+name+(ok?", "+o.stage+", "+o.total.toLocaleString("en-US")+" tokens here":"")+(o.token_id===v.active?" (floating)":""),()=>{acct.choose(o.token_id);acctAfter("")});
+      b.disabled=!ok;
+    });
+    btn(row,"Sync",async()=>{const r=await acct.sync();acctMsg=r==="ok"?"Synced.":"";acctAfter("")});
+    btn(row,"Sign out",async()=>{await acct.signOut();acctMsg="Signed out. Your free digi is back.";acctAfter("")});
+  }else{
+    $("accNote").textContent=acctMsg||"Have a spawned digi? Sign in on digi.directory with a code and it floats here in place of the free one, and can grow to AGI and ASI. Nothing is sent anywhere until you press this.";
+    btn(row,"Sign in with a code",()=>{acctSignIn().catch(()=>{})},true);
+  }
+}
+acct=makeAccount({platform:ACCT_PLATFORM,send:acctSend,
+  load:()=>host.loadAccount(),
+  save:t=>host.saveAccount(t),
+  now:()=>Date.now(),changed:()=>{try{acctChanged()}catch(e){}}});
+acct.init().then(()=>acctChanged(),()=>{});
+// the beat: with nobody signed in and no code waiting it returns at once and sends nothing
+acctTimer=setInterval(()=>{acct.beat().then(w=>{if(w==="approved"||w==="denied"||w==="expired"||acct.view().note)acctAfter(w)},()=>{})},5000);
 
 $("unlT").textContent=UNLOCKS.title;$("unlFree").textContent=UNLOCKS.free;$("unlWhere").textContent=UNLOCKS.where;
 UNLOCKS.lines.forEach(l=>{const li=document.createElement("li");li.textContent=l;$("unlList").appendChild(li)});
@@ -1441,6 +1739,8 @@ try{document.fonts.load("32px DotGothic16","●ω皿").then(()=>{if(studio)rende
   $("oSpeak").addEventListener("change", syncChat);
   $("opts").addEventListener("toggle", syncChat);
   sample = host.sample; syncOptions(); syncChat();
+  // growth counts what the open sessions use, as OpenCode reports it, so its own lines are not counted a second time
+  countLines = false;
   return {
     // a turn of the open chat just ended: with chat reading on, it says something about it, at most once every 45 seconds
     turn(kind) {
@@ -1457,14 +1757,16 @@ try{document.fonts.load("32px DotGothic16","●ω皿").then(()=>{if(studio)rende
       };
       setTimeout(go, 1200);
     },
+    // tokens a step of a session used. Dropped unless a spawned digi is floating; nothing but the number is kept
+    tokens(n) { if (!dead && !studio && cur && cur.owned) acct.count(n) },
     open() { if (!studio) openPicker() },
     toggle() { state.hidden = !state.hidden; save(); if (!studio) $("pet").hidden = !!state.hidden },
-    dispose() { dead = true; clearInterval(coolTimer); clearTimeout(gearT); offs.forEach(f => f()) }
+    dispose() { dead = true; acct.flush().catch(() => {}); clearInterval(acctTimer); clearInterval(coolTimer); clearTimeout(gearT); offs.forEach(f => f()) }
   };
 }
 
 module.exports.default = Plugin.define({
-  stores: { state: Store.global(Schema.Struct({ json: Schema.String }), { json: "" }) },
+  stores: { state: Store.global(Schema.Struct({ json: Schema.String }), { json: "" }), account: Store.global(Schema.Struct({ json: Schema.String }), { json: "" }) },
   i18n: { en: { open: "Digi: generator and settings", toggle: "Digi: hide or show" } },
   setup(ctx) {
     if (typeof document === "undefined" || !document.body) return;
@@ -1475,7 +1777,7 @@ module.exports.default = Plugin.define({
     const root = el.attachShadow({ mode: "open" });
     root.innerHTML = "<style>" + CSS + "</style><div class=\"dgapp\" id=\"app\">" + HTML + "</div>";
     document.body.appendChild(el);
-    const store = ctx.stores.state;
+    const store = ctx.stores.state, account = ctx.stores.account;
     // its lines are written by the model the open session is set to; no session is created for them
     const sample = async prompt => {
       const sc = ctx.screen.current(), m = sc && sc.composer && sc.composer.model ? sc.composer.model() : undefined;
@@ -1490,7 +1792,8 @@ module.exports.default = Plugin.define({
     const messages = () => { const s = ctx.sessions.current(); return s ? s.server.data.session.message.list(s.id) : [] };
     let api;
     try {
-      api = mount({ root, app: root.getElementById("app"), load: () => (store.value && store.value.json) || "", save: json => { try { store.set({ json }) } catch (e) {} }, sample, messages });
+      api = mount({ root, app: root.getElementById("app"), load: () => (store.value && store.value.json) || "", save: json => { try { store.set({ json }) } catch (e) {} },
+        loadAccount: () => (account.value && account.value.json) || "", saveAccount: json => { try { account.set({ json }) } catch (e) {} }, sample, messages });
     } catch (e) { el.remove(); throw e }
     ctx.add(Command, () => ({ id: "open", title: ctx.t("open"), keywords: "digi companion pet mascot", slash: { name: "digi" }, run: () => api.open() }));
     ctx.add(Command, () => ({ id: "toggle", title: ctx.t("toggle"), keywords: "digi companion pet mascot", run: () => api.toggle() }));
@@ -1501,6 +1804,7 @@ module.exports.default = Plugin.define({
         onCleanup(data.on("session.execution.succeeded", e => { if (mine(e)) api.turn("ok") }));
         onCleanup(data.on("session.execution.failed", e => { if (mine(e)) api.turn("bad") }));
         onCleanup(data.on("session.execution.interrupted", e => { if (mine(e)) api.turn("bad") }));
+        onCleanup(data.on("session.step.ended", e => { const k = e && e.data && e.data.tokens; if (k) api.tokens((+k.input || 0) + (+k.output || 0) + (+k.reasoning || 0)) }));
       });
     } catch (e) {}
     return () => { api.dispose(); el.remove() };

@@ -32,14 +32,23 @@ test('the unlocks text names what spawning adds and makes no promise about a dat
   assert.ok(!t.includes('—'));
 });
 
-test('nothing in the free tier can reach the network',()=>{
-  const bad=/\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|http\.fetch|(?<![.\w])import\s*\(|require\(["'](node:)?(https?|net|tls|dgram|child_process)["']\)/;
-  for(const f of ADAPTERS.concat(['who.js','data.js','make.js','free.js','stages.js','glitch.js','prompt.js']))assert.ok(!bad.test(src(f)),'src/'+f);
-  for(const f of BUILT)assert.ok(!bad.test(repo(f)),f);
-  // the app page: the only addresses in it are text and the font it carries inside itself
-  const page=src('app.html');
-  assert.ok(!bad.test(page.replace(/desktop\.childProcess[^\n]*/g,'')),'src/app.html');
+// The one way out is the account layer (src/account.js), which sends nothing until its owner signs in, and it has no
+// network call of its own: each adapter hands it one send(). So one network call per adapter, and none anywhere else.
+test('the only network call in a companion is the one handed to the account layer',()=>{
+  const bad=/\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|(?<![.\w])import\s*\(|require\(["'](node:)?(https?|net|tls|dgram|child_process)["']\)/g;
+  const count=t=>(t.match(bad)||[]).length;
+  for(const f of ['who.js','data.js','make.js','free.js','stages.js','glitch.js','prompt.js','account.js'].concat(ADAPTERS.filter(f=>f!=='register-main.js'&&f!=='oc-main.js')))assert.equal(count(src(f)),0,'src/'+f);
+  const one={'register-main.js':/send:\s*async[^\n]*\$\.http\.fetch\(/,'oc-main.js':/send:\s*async[^\n]*\bfetch\(/};
+  for(const f in one){assert.equal(count(src(f)),1,'src/'+f);assert.match(src(f),one[f],'src/'+f)}
+  // the app page: one fetch, inside acctSend, and one curl for the installed app, in the same function
+  const page=src('app.html'), send=page.slice(page.indexOf('async function acctSend('),page.indexOf('function acctChanged('));
+  assert.equal(count(page),1,'src/app.html');assert.equal(count(send),1);
+  assert.equal((page.match(/\bcurl\b/g)||[]).length-(send.match(/\bcurl\b/g)||[]).length,0,'curl outside acctSend');
   assert.ok(!/<(script|link|img|iframe)[^>]+(src|href)=["']https?:/i.test(page),'src/app.html loads something from outside');
+  // every address a request can go to is built in account.js, from digi.directory's platform path
+  assert.match(src('account.js'),/api = base \+ "\/api\/v1\/platform\/"/);
+  assert.equal((src('account.js').match(/host\.send\(/g)||[]).length,1);
+  assert.match(src('account.js'),/if \(!S\.pass && !pairing\) return \{status: 0, json: null, refused: true\};/);
 });
 
 test('OpenCode terminal: a free digi hatches, draws, talks at the AI stage and never touches the network',async()=>{

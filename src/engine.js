@@ -7,8 +7,10 @@ const hexOf=(r,g,b)=>"#"+hex2(r)+hex2(g)+hex2(b);
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wideCh=ch=>{const c=ch.codePointAt(0);return c>=0x1100&&(c<=0x115f||(c>=0x2e80&&c<=0xa4cf)||(c>=0xac00&&c<=0xd7a3)||(c>=0xf900&&c<=0xfaff)||(c>=0xfe30&&c<=0xfe4f)||(c>=0xff00&&c<=0xff60)||(c>=0xffe0&&c<=0xffe6))};
 let cache=null;
-function digiFor(seed){
-  if(!cache||cache.seed!==seed){const d=digiFrom(seed>>>0);d.plays=buildPlays(d);cache={seed,d}}
+// owned: {token_id, seed, stage} for a spawned digi the hooks module was given by digi.directory, or nothing
+function digiFor(seed,owned){
+  const key=owned?"o"+owned.token_id+":"+owned.seed+":"+owned.stage:"f"+seed;
+  if(!cache||cache.key!==key){const d=digiFrom(seed>>>0,owned||null);d.plays=buildPlays(d);cache={key,d}}
   return cache.d;
 }
 function freshState(props){
@@ -27,7 +29,7 @@ function compose(d,m,still){
   else if(m.drag&&m.drag.moved)face=Object.assign({},d.face,{eyes:["O","O"],mouth:"o"});
   else if(!still&&m.t<m.blinkEnd)face=Object.assign({},d.face,{eyes:["-","-"]});
   if(d.rar===4&&!still&&Math.random()<.2){const g="#?%&"[Math.floor(Math.random()*4)];face=Object.assign({},face,Math.random()<.5?{mouth:g}:{eyes:[g,face.eyes[1]]})}
-  const sg=still?null:smallGlitch(d,t);face=glitchFace(face,sg);
+  const sg=still?null:smallGlitch(d,t), lit=still?-1:litRow(d,t,sg);face=glitchFace(face,sg);
   let shift=null;
   if(d.rar===4&&!still&&Math.random()<.15){shift={};const y=3+Math.floor(Math.random()*17),s=Math.random()<.5?-1:1;for(let i=0;i<3;i++)shift[y+i]=s}
   const pulse=still?.3:Math.max(k,(Math.sin(t*4)+1)/4);
@@ -48,7 +50,7 @@ function compose(d,m,still){
       const c=d.rgb[y][x];let r=c[0],g=c[1],b=c[2];
       if(id===7||(id===3&&d.rar>=3)||(id===6&&d.rar>=2)){const q=pulse*(id===7?1:.55);r+=(255-r)*q;g+=(255-g)*q;b+=(255-b)*q}
       else if(id===11&&!still){r=255;g=110+Math.random()*130;b=30}
-      else if(id===10&&sg&&y===sg.row){const q=glitchRow(d,c);r=q[0];g=q[1];b=q[2]}
+      else if(id===10&&y===lit){const q=glitchRow(d,c);r=q[0];g=q[1];b=q[2]}
       const xx=x+rs;if(xx<0||xx>=BW)continue;
       const i=(y*BW+xx)*4;buf[i]=r;buf[i+1]=g;buf[i+2]=b;buf[i+3]=1;
     }
