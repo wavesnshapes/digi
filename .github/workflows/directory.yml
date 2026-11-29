@@ -1,0 +1,23 @@
+name: directory
+on:
+  pull_request:
+    paths: ['directory/**', '.github/workflows/directory.yml']
+  push:
+    branches: [main]
+    paths: ['directory/**']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: directory
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:worker
