@@ -23,6 +23,8 @@ body.float #picker{padding:0}
 .gl{color:#7dfcff!important;animation:starjit .18s steps(2) infinite}
 @keyframes starjit{50%{transform:translateX(1px) skewX(-8deg)}}
 #seedp{margin-top:8px}
+#unl ul{margin:6px 0;padding-left:18px}
+#unl li{margin:2px 0}
 #seedp pre{margin:6px 0 0;max-height:160px;overflow:auto;white-space:pre-wrap;font:12px/1.4 'Courier New',monospace;user-select:text}
 .modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(5,3,12,.7);padding:12px}
 .dlg{width:min(380px,100%)}
@@ -141,6 +143,7 @@ fieldset{margin:10px 0 0;border:2px groove #eceef0;padding:4px 8px 8px}
         <button type="button" class="btn main" id="gen">Generate</button>
         <button type="button" class="btn" id="keep">Make this my digi</button>
       </div>
+      <details id="unl"><summary id="unlT"></summary><p class="note" id="unlFree"></p><ul id="unlList"></ul><p class="note" id="unlWhere"></p></details>
       <details id="seedp"><summary>Seed prompt</summary><pre id="seedText"></pre></details>
       <h2 class="h2">History</h2>
       <div class="grid" id="grid"></div>
@@ -605,6 +608,31 @@ const STAGE = {
 const stageOf=s=>STAGE[s]?s:"AI";
 // what a digi says with no model: the stage's phrases, then its own
 const stageBank=(d,stage)=>STAGE[d.free?"AI":stageOf(stage)].w.concat(d.bank);
+// Who a companion shows. With nobody signed in to digi.directory, every seed goes through the free generator and the
+// digi is at the AI stage. Platforms never call a generator themselves: they ask here, so the rule lives in one place.
+function digiFrom(seed){
+  const d=makeFreeDigi(seed>>>0);
+  d.stage="AI";
+  return d;
+}
+// what it says with no model: its stage's phrases, then its own
+const bankOf=d=>stageBank(d,d.stage);
+// what it yells when it is poked too much: sometimes its stage's line, sometimes its own
+const yellOf=d=>{const y=TEND[d.tend[0]]||MEME, own=String((y&&y.y)||"quit poking me");return (Math.random()<.5?STAGE[stageOf(d.stage)].y:own).toUpperCase()};
+const kindOf=d=>(d.free?"Free ":"")+RARITY[d.rar];
+// What a spawned digi unlocks, shown inside every companion.
+const UNLOCKS={
+  title:"What a spawned digi unlocks",
+  free:"This is a free digi: basic layers, Common to Rare, AI stage, yours to keep. It runs on your machine and talks to nobody.",
+  lines:[
+    "The full look: all 16 frames, every head, antenna and face, full colour, every attachment.",
+    "Epic and Glitched rarity, with auras, more skills and combos, and the big effects.",
+    "Stages: it grows from AI to AGI to ASI as you use it, with a new voice each time.",
+    "The same digi in every companion, through your digi.directory account.",
+    "It is yours: an NFT on Ethereum, fixed at spawn. Nothing changes it afterward."],
+  where:"Spawning is not open yet. Watch digi.directory."
+};
+const unlocksText=()=>[UNLOCKS.free,""].concat(UNLOCKS.lines.map(l=>"- "+l),["",UNLOCKS.where]).join("\n");
 const ODDS=[.55,.27,.12,.05,.01];
 const ANT_ODDS={"rabbit ears":.3,"mast":.2,"loop":.15,"handle":.15,"dish":.1,"no antenna":.1};
 const SET_ODDS={"Wide head":.5,"Cube head":.25,"Slim head":.25};
@@ -931,7 +959,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 /* ---------- the digi on screen ---------- */
 let cur=null, lastDraw=0, nextBlink=0, blinkEnd=0, speech=null, nextTalk=0, play=null, queue=[], nextMove=0, thinking=false;
 function setDigi(seed){
-  cur=makeDigi(seed>>>0);
+  cur=digiFrom(seed>>>0);
   const now=performance.now();
   speech=null;play=null;queue=[];sayNext=null;angryUntil=0;clicks=[];ambNext=now+3500;ambUntil=0;nextTalk=now+2500;nextMove=now+20000+Math.random()*30000;
   const d=cur, movePlay=n=>{const u=d.ups.find(x=>ATT[x].move===n);return {kind:"move",name:n,dur:1500,att:u||null}};
@@ -1062,7 +1090,7 @@ function blit(bob){
 
 /* ---------- talking ---------- */
 let sample=null, desktop=null, sampleOk=false, backoff=0, lastLines=[], digest={text:"",at:0,note:""};
-const stock=()=>{const b=rp(cur.bank);sayLine(phrase(b),b[0]==="!")};
+const stock=()=>{const b=rp(bankOf(cur));sayLine(phrase(b),b[0]==="!")};
 function idleTalk(){
   // Claude only speaks unprompted after the person has let it speak once by pressing something
   if(state.speak&&sample&&sampleOk&&performance.now()>backoff&&Math.random()<.35)askClaude();else stock();
@@ -1080,7 +1108,7 @@ async function askClaude(){
   try{
     const world=await worldBlock();
     const input=[
-      buildPrompt(d),
+      buildPrompt(d,d.stage),
       "",
       "WHERE YOU ARE: you live in a small window on your owner's desktop as a companion, not in a battle. They just poked you, or you felt like talking.",
       "",
@@ -1164,7 +1192,7 @@ function summarize(raw){
 /* ---------- the studio: generate one at a time, every one kept in a history ---------- */
 let studio=false, viewing=null, thumbs=[], lastThumb=0;
 const dcache=new Map();
-const digiOf=seed=>{let d=dcache.get(seed);if(!d){d=makeDigi(seed>>>0);dcache.set(seed,d)}return d};
+const digiOf=seed=>{let d=dcache.get(seed);if(!d){d=digiFrom(seed>>>0);dcache.set(seed,d)}return d};
 const tcv=document.createElement("canvas");tcv.width=96;tcv.height=104;const tctx=tcv.getContext("2d");
 function newSeed(){const a=new Uint32Array(1);try{crypto.getRandomValues(a)}catch(e){a[0]=Math.floor(Math.random()*4294967296)}return a[0]>>>0}
 function paintThumb(th,now,i){
@@ -1194,7 +1222,7 @@ function coolTick(){
 }
 function startCool(){coolEnd=Date.now()+10000;clearInterval(coolTimer);coolTimer=setInterval(coolTick,250);coolTick()}
 function openAsk(){
-  const r=RARITY[cur.rar];
+  const r=kindOf(cur);
   $("askt").textContent=`${r} digi`;
   $("askd").textContent=`You got ${r==="Epic"?"an":"a"} ${r}: ${cur.name}. Are you sure you want to draw a new one? It stays in your history.`;
   $("ask").hidden=false;$("yes").focus();
@@ -1222,10 +1250,12 @@ function renderSheet(d){
   left.appendChild(mk("p","",`Beats ${d.beats}. Weak to ${d.weak}.`));
   left.appendChild(mk("h3","","Looks and the stats they boost"));
   d.traits.forEach(t=>{const r=mk("div","odds");r.appendChild(mk("span","",t[0]));r.appendChild(mk("span","",t[1]||"no boost"));left.appendChild(r)});
-  left.appendChild(mk("h3","","How rare its looks are"));
-  const lo=lookOdds(d);
-  lo.rows.forEach(t=>{const r=mk("div","odds");r.appendChild(mk("span","",t[0]));r.appendChild(mk("span","",pct(t[1])));left.appendChild(r)});
-  const all=mk("div","odds");all.appendChild(mk("span","","All together"));all.appendChild(mk("span","",pct(lo.combo)));left.appendChild(all);
+  if(!d.free){
+    left.appendChild(mk("h3","","How rare its looks are"));
+    const lo=lookOdds(d);
+    lo.rows.forEach(t=>{const r=mk("div","odds");r.appendChild(mk("span","",t[0]));r.appendChild(mk("span","",pct(t[1])));left.appendChild(r)});
+    const all=mk("div","odds");all.appendChild(mk("span","","All together"));all.appendChild(mk("span","",pct(lo.combo)));left.appendChild(all);
+  }
   let pi=0;
   const playBtn=(title,sub)=>{const i=pi++, b=mk("button","play");b.type="button";b.appendChild(document.createTextNode(title));if(sub)b.appendChild(mk("small","",sub));
     b.addEventListener("click",()=>{if(cur&&cur.plays[i])queue=cur.plays[i].slice()});return b};
@@ -1240,10 +1270,10 @@ function renderSheet(d){
 function renderStudio(){
   const d=cur, mine=state.seed!==null&&viewing===state.seed;
   $("sName").textContent=d?d.name:"";
-  $("sToken").textContent=d?`DIGI#${d.token}`:"";
-  $("seedText").textContent=d?buildPrompt(d):"";
+  $("sToken").textContent=d?(d.free?"FREE DIGI":`DIGI#${d.token}`):"";
+  $("seedText").textContent=d?buildPrompt(d,d.stage):"";
   $("sStars").textContent=d?STARS[d.rar]:"";$("sStars").className="r"+(d?d.rar:0);
-  $("sInfo").textContent=d?`${RARITY[d.rar]} ${d.type} type on a ${d.plan} frame. Tendencies: ${d.tend.join(", ")}.`:"";
+  $("sInfo").textContent=d?`${kindOf(d)} ${d.type} type on a ${d.plan} frame, ${d.stage} stage. Tendencies: ${d.tend.join(", ")}.`:"";
   renderSheet(d);
   $("keep").disabled=!d||mine;$("keep").textContent=mine?"This is your digi":"Make this my digi";
   $("close").hidden=state.seed===null;
@@ -1252,7 +1282,7 @@ function renderStudio(){
     const dg=digiOf(seed), b=document.createElement("button");b.type="button";
     b.className="cand"+(seed===state.seed?" mine":"");
     b.setAttribute("aria-pressed",seed===viewing?"true":"false");
-    b.setAttribute("aria-label",`${dg.name}, ${RARITY[dg.rar]} ${dg.type} type${seed===state.seed?", your digi":""}`);
+    b.setAttribute("aria-label",`${dg.name}, ${kindOf(dg)} ${dg.type} type${seed===state.seed?", your digi":""}`);
     const c=document.createElement("canvas");c.width=96;c.height=104;b.appendChild(c);
     const st=document.createElement("span");st.className="stars r"+dg.rar;st.textContent=STARS[dg.rar];st.setAttribute("aria-hidden","true");b.appendChild(st);
     b.addEventListener("click",()=>viewDigi(seed));
@@ -1470,7 +1500,7 @@ cv.addEventListener("contextmenu",e=>{
 /* ---------- wiring ---------- */
 const FIGHT=["stop poking me","you want some of this","i have moves and i will use them","hands off the screen","this is a fight now","en garde human","poke me again. i dare you","that was your last click"];
 let clicks=[], angryUntil=0, nextStrike=0;
-const yell=()=>{const y=TEND[cur.tend[0]]||MEME;return String((y&&y.y)||"quit poking me").toUpperCase()};
+const yell=()=>yellOf(cur);
 const poke=()=>{
   const now=performance.now();
   if(!cur||now-dragged<350)return;
@@ -1521,6 +1551,8 @@ $("bFloat").addEventListener("click",()=>{
 });
 $("install").addEventListener("click",()=>{desktop&&desktop.install.request().catch(()=>{})});
 
+$("unlT").textContent=UNLOCKS.title;$("unlFree").textContent=UNLOCKS.free;$("unlWhere").textContent=UNLOCKS.where;
+UNLOCKS.lines.forEach(l=>{const li=document.createElement("li");li.textContent=l;$("unlList").appendChild(li)});
 placePet();
 if(state.seed!==null){setDigi(state.seed);$("pet").hidden=false}else openPicker();
 syncOptions();

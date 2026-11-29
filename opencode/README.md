@@ -22,6 +22,10 @@ No `opencode` command on your computer? Add the plugin to `~/.config/opencode/op
 - **Rare effects come and go.** Rare, Epic and Glitched digis show their effects in short spells with long quiet gaps between, where they only float.
 - **Hover for settings.** Hover it for three seconds and a gear shows by its head for three seconds. Click the gear.
 
+## Free digis
+
+Your digi here is a free one: basic layers, Common to Rare, at the AI stage. "What a spawned digi unlocks" in the generator says what spawning adds. Spawning is not open yet.
+
 ## In OpenCode Desktop
 
 The digi is drawn pixel for pixel, the same as in the [desktop app](../README.md), because it is the same code.
@@ -46,6 +50,7 @@ The digi is drawn with character cells, so it is chunkier and has no glow. Dragg
 | `/digi talk` | Make it say something |
 | `/digi move` | Make it cast a move |
 | `/digi new` | Swap to a new random digi |
+| `/digi unlocks` | What a spawned digi adds over a free one |
 | `/digi small` or `/digi large` | Change its size |
 | `/digi hide` or `/digi show` | Put it away or bring it back |
 
