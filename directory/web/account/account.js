@@ -52,6 +52,19 @@
     await Promise.all([loadDigis(), loadPasses()]);
     if (location.hash === '#pair') $('code').focus();
   }
+  // The digi itself, drawn from its seed by the same generator every companion uses (digi.js, built from src/).
+  // A token from a generator version this page does not carry is listed without a picture rather than drawn wrong.
+  function portrait(d) {
+    try {
+      if (typeof makeDigi !== 'function' || d.generator_version !== GEN_VERSION) return null;
+      const digi = makeDigi(Number(d.seed) >>> 0);
+      const canvas = el('canvas', { className: 'portrait', width: 144, height: 144 });
+      canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', digi.name + ', a screen-headed entity with the face ' + digi.faceText);
+      const draw = () => { const c = canvas.getContext('2d'); c.clearRect(0, 0, 144, 144); paint(c, digi, { cell: 6, ox: 0, oy: 0, ab: 0 }); };
+      draw(); if (document.fonts && document.fonts.load) document.fonts.load('32px DotGothic16', digi.faceText).then(draw, () => {});
+      return { canvas, name: digi.name, kind: RARITY[digi.rar] + ' ' + digi.type + ' type' };
+    } catch { return null; }
+  }
   async function loadDigis() {
     const { digis, stale } = await api('GET', '/me/digis');
     $('stale').hidden = !stale; $('noDigis').hidden = digis.length > 0;
@@ -59,7 +72,10 @@
       const seedHex = Number(d.seed).toString(16).padStart(8, '0');
       const stages = el('ul', { className: 'stages' }, Object.entries(d.growth).map(([p, g]) =>
         el('li', {}, [NAMES[p] || p, ': ', el('b', { textContent: g.stage }), ' (' + g.total.toLocaleString('en') + ' tokens)'])));
-      return el('li', {}, [el('div', {}, [el('div', { className: 'name', textContent: 'digi #' + d.token_id }), stages]),
+      const digi = portrait(d);
+      const title = 'digi #' + d.token_id + (digi ? ' ' + digi.name : '');
+      return el('li', {}, [el('div', { className: 'who' }, [...(digi ? [digi.canvas] : []), el('div', {}, [el('div', { className: 'name', textContent: title }),
+        ...(digi ? [el('div', { className: 'small', textContent: digi.kind })] : []), stages])]),
         el('a', { className: 'home', href: '/#digi-' + seedHex, textContent: 'See it' })]);
     }));
   }

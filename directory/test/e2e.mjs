@@ -42,6 +42,11 @@ try {
   await page.getByRole('heading', { name: 'My digis' }).waitFor();
   assert.deepEqual(walletCalls, ['eth_requestAccounts', 'personal_sign']);
   await page.getByText('digi #1').waitFor(); await page.getByText('digi #2').waitFor();
+  // each digi is drawn from its seed by the shared generator, and named as the companions name it
+  const names = await page.evaluate(() => [makeDigi(0xbeef01).name, makeDigi(77).name]);
+  await page.getByText('digi #1 ' + names[0]).waitFor(); await page.getByText('digi #2 ' + names[1]).waitFor();
+  assert.equal(await page.locator('canvas.portrait').count(), 2);
+  assert.ok(await page.evaluate(() => { const c = document.querySelector('canvas.portrait'), d = c.getContext('2d').getImageData(0, 0, 144, 144).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; }) > 1500, 'the portrait is drawn');
   assert.equal(await page.getByRole('link', { name: 'See it' }).first().getAttribute('href'), '/#digi-00beef01');
   const cookies = await page.context().cookies();
   const c = cookies.find((x) => x.name === '__Host-digi_session');
