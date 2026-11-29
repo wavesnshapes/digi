@@ -136,15 +136,19 @@ async function beat(){
   }else if(now>nextMove){nextMove=now+120000+Math.random()*150000;doMove()}
 }
 
-/* ---------- the desktop widget: the same frame as a vector drawing, with the glow and colour split back ---------- */
+/* ---------- the desktop widget: the same frame as a vector drawing ---------- */
+// The glow, the colour split and the scanlines are screen effects: they are drawn only inside the screen of the head.
+// The head frame and the body are drawn clean.
 const xml=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 function svgFrame(dg,m,px){
-  const fr=compose(dg,m,false), g=fr.grid, s=fr.scr, out=[];
+  const fr=compose(dg,m,false), g=fr.grid, s=fr.scr, out=[], scrOut=[];
   for(let y=0;y<GH;y++){
+    const inScr=y>=s.y0&&y<=s.y1;
     for(let x=0;x<GW;){
       const c=g[y][x];if(!c){x++;continue}
       let e=x+1;while(e<GW&&g[y][e]===c)e++;
-      out.push(`<rect x="${x}" y="${y}" width="${e-x}" height="1.03" fill="${c}"/>`);x=e;
+      const r=`<rect x="${x}" y="${y}" width="${e-x}" height="1.03" fill="${c}"/>`;
+      out.push(r);if(inScr&&e>s.x0&&x<=s.x1)scrOut.push(r);x=e;
     }
   }
   const ink=hexOf(dg.faceRGB[0],dg.faceRGB[1],dg.faceRGB[2]), f=fr.face;
@@ -172,8 +176,9 @@ function svgFrame(dg,m,px){
     `<pattern id="scan" width="1" height="0.5" patternUnits="userSpaceOnUse"><rect width="1" height="0.14" fill="#000" opacity="0.28"/></pattern>`+
     `<clipPath id="scr"><rect x="${X}" y="${Y}" width="${W}" height="${Hh}"/></clipPath>`+
     `</defs>`+
-    `<g filter="url(#crt)"><g shape-rendering="crispEdges">${out.join("")}</g>`+
-    `<g clip-path="url(#scr)" fill="${ink}" font-family="ui-monospace,Menlo,Consolas,monospace">${T.join("")}</g></g>`+
+    `<g shape-rendering="crispEdges">${out.join("")}</g>`+
+    `<g clip-path="url(#scr)"><g filter="url(#crt)"><g shape-rendering="crispEdges">${scrOut.join("")}</g>`+
+    `<g fill="${ink}" font-family="ui-monospace,Menlo,Consolas,monospace">${T.join("")}</g></g></g>`+
     `<rect x="${X}" y="${Y}" width="${W}" height="${Hh}" fill="url(#scan)"/>`+
     `</svg>`;
 }
