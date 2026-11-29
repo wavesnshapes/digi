@@ -60,9 +60,19 @@
       const stages = el('ul', { className: 'stages' }, Object.entries(d.growth).map(([p, g]) =>
         el('li', {}, [NAMES[p] || p, ': ', el('b', { textContent: g.stage }), ' (' + g.total.toLocaleString('en') + ' tokens)'])));
       // the frozen generator tells us who this digi is from its seed alone, right here in the browser
-      let title = 'digi #' + d.token_id;
-      try { const g = makeDigi(Number(d.seed)); title = g.name + ' #' + d.token_id + ', ' + RARITY[g.rar] + ' ' + g.type; } catch { /* unknown generator: the number will do */ }
-      return el('li', {}, [el('div', {}, [el('div', { className: 'name', textContent: title }), stages]),
+      let title = 'digi #' + d.token_id, picture = [];
+      try {
+        const g = makeDigi(Number(d.seed)); title = g.name + ' #' + d.token_id + ', ' + RARITY[g.rar] + ' ' + g.type;
+        // and draws it, with the same drawing code as the public page. Only for the generator version this page carries
+        if (d.generator_version === GEN_VERSION) {
+          const canvas = el('canvas', { className: 'portrait', width: 144, height: 144 });
+          canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', g.name + ', a screen-headed entity with the face ' + g.faceText);
+          const draw = () => { const c = canvas.getContext('2d'); c.clearRect(0, 0, 144, 144); paint(c, g, { cell: 6, ox: 0, oy: 0, ab: 0 }); };
+          draw(); if (document.fonts && document.fonts.load) document.fonts.load('32px DotGothic16', g.faceText).then(draw, () => {});
+          picture = [canvas];
+        }
+      } catch { /* unknown generator: the number will do */ }
+      return el('li', {}, [el('div', { className: 'who' }, [...picture, el('div', {}, [el('div', { className: 'name', textContent: title }), stages])]),
         el('a', { className: 'home', href: '/#digi-' + seedHex, textContent: 'See it' })]);
     }));
     if (new URLSearchParams(location.search).has('paid')) {

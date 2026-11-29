@@ -20,6 +20,7 @@ export const DEFAULTS = {
   ownershipMaxAge: 60, logChunk: 2000, maxChunksPerSync: 10, reorgDepth: 12,
   maxPassesPerAccount: 20, maxReportTokens: 1e9,
   adminToken: '', ipHeader: 'cf-connecting-ip',
+  mainnetSpawn: '', // spawning through this site is refused on Ethereum mainnet until this is 'audit-done'
   contract: '',
   // Card spawn through Stripe. Off unless a Stripe client is passed in and a price is set.
   cardUnitAmount: 0, cardCurrency: 'usd', cardMaxQuantity: 5,
@@ -74,6 +75,7 @@ async function readBody(request, shape) {
 export function createApp({ db, chain, stripe = null, config: given = {}, now = () => Date.now(), onError = () => {} }) {
   const cfg = { ...DEFAULTS, ...given };
   const sec = () => Math.floor(now() / 1000);
+  const mainnetBlocked = cfg.chainId === 1 && cfg.mainnetSpawn !== 'audit-done';
 
   async function limit(key, max, windowSec) {
     const start = Math.floor(sec() / windowSec) * windowSec;
@@ -386,7 +388,9 @@ export function createApp({ db, chain, stripe = null, config: given = {}, now = 
     'GET /spawn/info': async (request) => {
       await limit('info:' + ip(request), 60, 60);
       let st; try { st = await chain.spawnState(); } catch (e) { onError('spawn', e); fail(503, 'chain_unreachable', 'I could not reach Ethereum just now.'); }
-      const cardOn = Boolean(stripe && cfg.cardUnitAmount > 0);
+      // no spawn on mainnet before the independent audit: the site reports it closed there, whatever the contract says
+      if (mainnetBlocked) st = { ...st, open: false };
+      const cardOn = Boolean(stripe && cfg.cardUnitAmount > 0) && !mainnetBlocked;
       const cardMax = Math.min(cfg.cardMaxQuantity, st.maxPerTx, st.cardAllowance, Math.max(0, st.remaining));
       return {
         chain_id: cfg.chainId, contract: cfg.contract, open: st.open, price_wei: st.price.toString(), remaining: Math.max(0, st.remaining), max_per_tx: st.maxPerTx,
@@ -397,6 +401,7 @@ export function createApp({ db, chain, stripe = null, config: given = {}, now = 
     // Card spawn: the signed-in owner is sent to Stripe's checkout page. The digi goes to the wallet they signed in with.
     'POST /checkout': async (request) => {
       sameOrigin(request);
+      if (mainnetBlocked) fail(403, 'spawn_closed', 'Spawning is closed right now.');
       const s = await session(request);
       await limit('checkout:' + s.accountId, 5, 600);
       const { quantity } = await readBody(request, { quantity: is.int(1, 255) });

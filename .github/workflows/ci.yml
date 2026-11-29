@@ -21,6 +21,8 @@ jobs:
         run: node --test test/golden.test.mjs
       - name: Companions with nobody signed in, OpenCode terminal included
         run: node --test test/companions.test.mjs
+      - name: The digi.directory page is the core, with nothing inline and nothing from another site
+        run: node --test test/demo.test.mjs
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -32,6 +34,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: The app page and the OpenCode Desktop build in a browser
         run: node test/app.e2e.mjs
+      - name: The digi.directory page in a browser
+        run: node test/demo.e2e.mjs
   plugin:
     runs-on: ubuntu-latest
     steps:

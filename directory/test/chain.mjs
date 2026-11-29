@@ -295,3 +295,12 @@ test('card spawn is off when no Stripe key or price is configured', async () => 
   const info = await (await off.handle(new Request(ORIGIN + '/api/v1/spawn/info'))).json();
   assert.deepEqual([info.card.enabled, info.card.available], [false, false]);
 });
+
+test('on Ethereum mainnet the site reports spawning closed until the audit switch is set', async () => {
+  const w = await makeWorld(); // the contract itself is open
+  const at = async (config) => (await createApp({ db: await sqliteDatabase(), chain: w.chain, config: { contract: w.C, ...config } }).handle(new Request(ORIGIN + '/api/v1/spawn/info'))).json();
+  assert.equal((await at({ chainId: 31337 })).open, true);
+  const main = await at({ chainId: 1 });
+  assert.deepEqual([main.open, main.card.enabled, main.card.available], [false, false, false]);
+  assert.equal((await at({ chainId: 1, mainnetSpawn: 'audit-done' })).open, true);
+});

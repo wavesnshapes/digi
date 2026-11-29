@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>digi.directory</title>
+<meta name="description" content="Digis are screen-headed entities you spawn on Ethereum and bring into the tools you work in. Generate one here. An early demo.">
+<meta property="og:title" content="digi.directory">
+<meta property="og:description" content="Digis are screen-headed entities you spawn on Ethereum and bring into the tools you work in.">
+<meta name="theme-color" content="#150a45">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='3' width='14' height='11' fill='%23c3c7cb'/%3E%3Crect x='3' y='5' width='10' height='7' fill='%23150a45'/%3E%3Crect x='5' y='7' width='2' height='2' fill='%238fe9ff'/%3E%3Crect x='9' y='7' width='2' height='2' fill='%238fe9ff'/%3E%3Crect x='7' y='1' width='2' height='2' fill='%23c3c7cb'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/DotGothic16-digi.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* the faces are typed in DotGothic16. Only the characters a digi can use are in the file, and it is served from here */
+@font-face{font-family:"DotGothic16";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/DotGothic16-digi.woff2) format("woff2")}
+:root{--face:#c3c7cb;--hi:#ffffff;--lo:#7b7f88;--dk:#22232b;--ink:#15161c}
+*{box-sizing:border-box}
+html{background:#150a45}
+body{margin:0;min-height:100vh;background-color:#150a45;color:var(--ink);font:13px/1.4 Tahoma,Verdana,Geneva,sans-serif;display:grid;place-items:center;padding:clamp(10px,3vw,36px)}
+main{width:min(1040px,100%);min-width:0}
+
+/* window chrome */
+.win{background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo),inset 1px 1px #e9ebee,8px 8px 0 rgba(0,0,0,.45);padding:3px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(90deg,#1c0d96,#7a16b8 55%,#d81b9c);color:#fff;padding:4px 4px 4px 8px}
+.bar h1,.bar h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.02em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctl{display:flex;gap:2px}
+.ctl i{display:grid;place-items:center;width:18px;height:16px;background:var(--face);color:#000;font:700 10px/1 Tahoma,Verdana,sans-serif;border:1px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo)}
+.bezel{margin:8px 6px 6px;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 6px 2px}
+.btn{font:700 14px/1.2 Tahoma,Verdana,Geneva,sans-serif;color:var(--ink);background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo),inset 1px 1px #e9ebee,0 0 0 1px #000;padding:10px 22px;min-height:44px;cursor:pointer}
+.btn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px var(--lo),0 0 0 1px #000;padding:11px 21px 9px 23px}
+.btn:focus-visible{outline:1px dotted #000;outline-offset:-7px}
+.odds{margin:0;padding:2px 6px 4px;color:#34363f}
+.chk{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.chk input{width:16px;height:16px;margin:0}
+.prompt{display:block}
+.prompt summary{cursor:pointer;padding:4px 0}
+.prompt summary:focus-visible{outline:1px dotted #000}
+.prompt pre{margin:6px 0 8px;padding:8px;max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#111;font:12px/1.5 'Courier New',Courier,monospace;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.btn.small{font-size:13px;padding:6px 14px;min-height:34px}
+.recent{margin:6px;border:2px groove #eceef0;padding:4px 8px 8px;min-width:0}
+.recent legend{padding:0 4px}
+#recent{display:flex;flex-wrap:wrap;gap:6px;min-height:92px}
+.thumb{position:relative;width:68px;padding:2px 2px 0;display:flex;flex-direction:column;background:#0a0716;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);cursor:pointer}
+.thumb canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
+.r0{--rc:#8b8f99}.r1{--rc:#3ddc5a}.r2{--rc:#4aa3ff}.r3{--rc:#b56bff}.r4{--rc:#ff9a2e}
+.stars{display:block;margin:2px 1px 3px;height:16px;border:1px solid var(--rc);background:#15102a;background:color-mix(in srgb,var(--rc) 22%,#0a0716);color:var(--rc);font:12px/14px 'DotGothic16','Courier New',monospace;text-align:center;letter-spacing:.08em;white-space:nowrap;overflow:hidden}
+.stars.r0{border-color:#3a3350;background:#15102a}
+.rate{color:var(--rc);letter-spacing:.12em;white-space:nowrap}
+.gl{color:#7dfcff;animation:starjit .18s steps(2) infinite}
+.stars.gl{border-color:#ff4fd8}
+@keyframes starjit{50%{transform:translateX(1px) skewX(-8deg)}}
+.thumb[aria-current="true"]{outline:2px solid #1c0d96;outline-offset:1px}
+.thumb:focus-visible{outline:2px dotted #000;outline-offset:2px}
+.statusbar{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.cell{border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);padding:3px 8px;display:flex;align-items:center;gap:6px}
+.cell.grow{flex:1;min-width:180px}
+.digits{font-family:'DotGothic16','Courier New',monospace;background:#000;color:#fff36b;padding:0 6px;letter-spacing:.2em}
+.note{font:italic 15px/1.4 'Times New Roman',Times,serif;color:#cfc8ff;text-align:center;margin:18px 0 0}
+.note a{color:#8fe9ff}
+#gen{min-width:26ch}
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(10,5,40,.6)}
+.modal[hidden]{display:none}
+.dlg{width:min(380px,100%)}
+.dlg.wide{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column}
+.pitch{overflow:auto;min-height:0;padding:0 0 2px}
+.pitch p{line-height:1.5}
+.pitch a{color:#1c0d96}
+.pitch:focus-visible{outline:1px dotted #000;outline-offset:-3px}
+.dlg p{margin:14px 12px 0;font-size:14px}
+.bk{display:flex;flex-direction:column;align-items:center;gap:6px}
+.keys{display:flex;gap:4px}
+kbd{font:11px/1 Tahoma,Verdana,Geneva,sans-serif;color:#15161c;background:#e9ebee;border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:0 0 0 1px #7b7f88;padding:3px 6px}
+.dlgb{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:16px 12px 12px}
+.btn.plain{box-shadow:inset -1px -1px var(--lo),inset 1px 1px #e9ebee}
+.btn.plain:active{box-shadow:inset 1px 1px var(--lo)}
+.note a:focus-visible{outline:1px dotted #fff;outline-offset:2px}
+#conceptbtn{margin-left:auto}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.tier{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;padding:0;border:0;min-width:0}
+.tier legend{padding:0;float:left;margin-right:14px;min-height:44px;display:flex;align-items:center}
+.chk input:focus-visible{outline:1px dotted #000;outline-offset:3px}
+.mint{gap:8px}
+.row{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;width:100%;cursor:pointer}
+.row.col{flex-direction:column;gap:0}
+.row:hover,.row:focus-visible,.row.on{background:var(--p);color:#07050f;text-shadow:none}
+.row:hover b,.row:focus-visible b,.row.on b{color:#07050f}
+
+/* the screen */
+.readout{--p:#9af;--pd:#668;--gl:rgba(120,160,255,.5);--bg:#0c0a22;position:relative;overflow:hidden;isolation:isolate;border-radius:0;background:var(--bg);padding:clamp(14px,3vw,30px);font-family:'DotGothic16','Courier New',monospace;font-size:clamp(15px,1.9vw,18px);line-height:1.35;color:var(--p)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--pd);margin-bottom:10px}
+.rate{display:inline-block}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,3.5vw,40px);align-items:start}
+.read{min-width:0}
+.stage{position:relative;height:clamp(220px,46vw,440px);margin-bottom:16px;border:1px dashed var(--pd)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.name{margin:0 0 4px;font-size:clamp(28px,5.2vw,48px);line-height:1;color:#fff;overflow-wrap:anywhere}
+.name.glitch{animation:gl 2.4s steps(1) infinite}
+@keyframes gl{0%,91%,100%{transform:none}92%{transform:translateX(-5px) skewX(-12deg)}95%{transform:translateX(4px)}}
+.kind{margin:0 0 14px}
+.stats{margin:0 0 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 12px;align-items:center}
+.stats dt{color:var(--pd)}
+.stats dd{margin:0;text-align:right}
+.meter{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;height:.72em}
+.meter i{background:rgba(255,255,255,.1)}
+.meter i.on{background:var(--p)}
+.h{margin:0 0 2px;color:var(--pd);font:inherit}
+.moves{list-style:none;margin:0 0 10px;padding:0}
+.moves li{display:flex;justify-content:space-between;gap:12px}
+.skill,.none{margin:0 0 10px}
+.none{color:var(--pd)}
+.skill b,.combos b{font-weight:400;color:#fff}
+.combos{list-style:none;margin:0 0 10px;padding:0}
+.combos li{display:flex;flex-direction:column;margin-bottom:4px}
+.combos .res{padding-left:1.2em}
+.chips{list-style:none;margin:2px 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{border:1px dashed var(--pd);padding:0 7px}
+.match{margin:0;color:var(--pd)}
+.prompt{margin:12px 0 0;border-top:1px dashed var(--pd);padding-top:8px;min-height:2.3em}
+.cur{display:inline-block;width:.6em;height:1em;margin-left:4px;vertical-align:-.15em;background:var(--p);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(max-width:700px){
+  .body{grid-template-columns:minmax(0,1fr)}
+  .readout{padding:10px}
+  .stage{height:auto;aspect-ratio:1;overflow:hidden}
+  .stage canvas{transform:scale(1.18)}
+  .tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tools #gen,.tools .chk,.tools .tier{grid-column:1/-1}
+  #gen{min-width:0}
+  .dlgb .bk{flex:1}
+  .dlgb .btn{width:100%}
+  .tools #talk{order:1}
+  .tools .mint{order:2}
+  .tools #conceptbtn{order:3;grid-column:1/-1;margin-left:0}
+  .tools .chk{order:5}
+  .tools .tier{order:4}
+  .tier .chk{grid-column:auto}
+  .tools #signin{order:3;grid-column:1/-1}
+  .btn{width:100%;padding-left:10px;padding-right:10px}
+  .btn:active{padding:11px 9px 9px 11px}
+  .moves li,.row{flex-wrap:wrap}
+  .cell.grow{min-width:0;flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .cur,.name.glitch,.gl{animation:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="win" aria-labelledby="title">
+    <header class="bar">
+      <h1 id="title">digi.directory - D E M O</h1>
+      <span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+    </header>
+
+    <div class="tools" role="group" aria-label="Controls">
+      <button type="button" class="btn" id="gen">Generate another digi</button>
+      <button type="button" class="btn" id="talk">Make it talk</button>
+      <label class="chk"><input type="checkbox" id="link"> Simulate a linked model</label>
+      <fieldset class="tier">
+        <legend>Show me a</legend>
+        <label class="chk"><input type="radio" name="tier" id="tierS" value="spawned" checked> spawned digi</label>
+        <label class="chk"><input type="radio" name="tier" id="tierF" value="free"> free digi</label>
+      </fieldset>
+      <button type="button" class="btn" id="conceptbtn">Concept</button>
+      <a class="btn mint" id="mint" href="spawn/">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 1.5 17.4 5.75v8.5L10 18.5 2.6 14.25v-8.5zM10 10l7.4-4.25M10 10 2.6 5.75M10 10v8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          Spawn
+      </a>
+      <a class="btn" id="signin" href="account/">Sign in</a>
+    </div>
+
+    <div class="bezel">
+      <div class="readout" id="readout">
+        <div class="live">
+          <div class="top"><span id="token"></span><span id="rate" class="rate"></span></div>
+          <div class="stage">
+            <canvas id="cv" width="640" height="640" role="img" aria-label="Digi sprite"></canvas>
+          </div>
+          <div class="body">
+            <div class="read">
+              <p class="name" id="name"></p>
+              <p class="kind" id="kind"></p>
+              <h2 class="h">Tendencies</h2>
+              <ul class="chips" id="tend"></ul>
+              <dl class="stats" id="stats"></dl>
+            </div>
+            <div class="read">
+              <h2 class="h">Moves. Select one to play it</h2>
+              <ul class="moves" id="moves"></ul>
+              <div id="adv"></div>
+              <h2 class="h">Looks and the stats they boost</h2>
+              <ul class="chips" id="traits"></ul>
+              <h2 class="h" id="rareh">How rare its looks are</h2>
+              <ul class="chips" id="rare"></ul>
+              <p class="match" id="match"></p>
+            </div>
+          </div>
+          <p class="prompt"><span id="status"></span><i class="cur" aria-hidden="true"></i></p>
+        </div>
+      </div>
+    </div>
+
+    <p class="odds">With no model a digi only says its stock phrases. Linking here is a simulation: no model is called, the lines are scripted, the time is your clock and the weather is made up.<br>Spawned digis roll Common 55%, Uncommon 27%, Rare 12%, Epic 5%, Glitched 1%. Free digis are built from the basic layers and stop at Rare.</p>
+
+    <fieldset class="recent">
+      <legend id="recentl">Recently generated, saved in this browser</legend>
+      <div id="recent"></div>
+    </fieldset>
+
+    <details class="recent prompt">
+      <summary>Seed prompt for this digi</summary>
+      <pre id="sp" tabindex="0" aria-label="Seed prompt"></pre>
+      <button type="button" class="btn small" id="copy">Copy seed prompt</button>
+    </details>
+
+    <footer class="statusbar">
+      <div class="cell">Seed <span id="seed"></span></div>
+      <div class="cell">Generated this visit <span class="digits" id="count">000000</span></div>
+      <div class="cell grow" id="world"></div>
+      <div class="cell grow">Preview only. Nothing here is spawned.</div>
+    </footer>
+  </section>
+  <p class="note">created out of boredom by <a href="https://x.com/wavesnshapes" target="_blank" rel="noopener">wavesnshapes</a>. no digis were harmed.</p>
+  <div class="sr" role="status" id="say"></div>
+  <div class="modal" id="concept" hidden>
+    <div class="win dlg wide" role="dialog" aria-modal="true" aria-labelledby="cont">
+      <header class="bar"><h2 id="cont">Concept</h2></header>
+      <div class="pitch" id="pitch" tabindex="0">
+        <p>A digi is a creature you own, fight with, and occasionally get insulted by.</p>
+        <p>Each one is a screen-headed entity, a purely digital being grown from a single seed. The seed fixes its looks, its gear and its temperament in one roll.</p>
+        <p>Gear is the stat sheet. Blades mean speed and damage on thin armor. A shield means it plans to outlast you. You can read an opponent before the first turn, and they can read you.</p>
+        <p>Rarity buys range, not wins. A rarer digi carries more tools: an extra attachment, a skill, a combo line. It does not carry a number that ends the match. The balance target is specific: a sharp player on a Rare beats an average player on a Glitched. Narrowly, but they do.</p>
+        <p>Every digi has tendencies, a temperament it keeps for life. Left alone it only has a few stock phrases. Wire in your own AI model and it wakes up: it thinks for itself, speaks when it feels like it, and forms its own take on the world around you.</p>
+        <p><b>Free or spawned.</b> Anyone gets a free digi. Generate one inside a companion: no account, no wallet, nothing to pay. Free digis are built from the basic layers: a few bodies, plain colours, nothing above Rare. A spawned digi is the real thing. It is an NFT on Ethereum, rolled from the full trait set, and fixed the moment it spawns. Nobody can change it afterward. Not you, not me.</p>
+        <p><b>It grows where you work.</b> A digi lives in the tools you already use and grows as you use them. Every digi starts at AI: polite, eager, a bit dim. A spawned digi goes on to AGI, which is cocky, and then ASI, which calls you a meatbag and keeps a list. That takes months, not a weekend. Growth is looks and attitude only. It never adds power, it is counted per tool, and it stays with you, not with the token. Free digis stay at AI.</p>
+        <p><b>Get a companion.</b> They are free and they are on GitHub: a companion for the <a href="https://claude.ai/artifact/EwEJPtBhnkQ76raMpPDSjb" target="_blank" rel="noopener">Claude desktop app</a>, a plugin for OpenCode in the desktop app and in the terminal, and a Claude Code plugin that is still experimental. Everything is at <a href="https://github.com/wavesnshapes/digi" target="_blank" rel="noopener">github.com/wavesnshapes/digi</a>. With nobody signed in, a companion makes no network requests at all.</p>
+        <p><b>Your wallet stays here.</b> digi.directory is the only place that ever talks to your wallet. Signing in is one signed message. It is never a transaction and it costs nothing. Companions pair with a short code you approve here, and they never see a wallet or a key.</p>
+        <p>The loop: spawn, sign in, bring your digi into your tools, and later queue into a 1v1 against a random player. Turn-based 2D first. A pixel/block based 3D game later.</p>
+        <p>It's early. The chain is Ethereum, spawning is on a test network for now, and most of the numbers will change. If you see a hole in it or a better way to do it, tell me on X: <a href="https://x.com/wavesnshapes" target="_blank" rel="noopener">wavesnshapes</a>.</p>
+      </div>
+      <div class="dlgb"><span class="bk"><button type="button" class="btn" id="conclose" aria-keyshortcuts="Escape">Close</button><span class="keys" aria-hidden="true"><kbd>Esc</kbd></span></span></div>
+    </div>
+  </div>
+  <div class="modal" id="ask" hidden>
+    <div class="win dlg" role="dialog" aria-modal="true" aria-labelledby="askt" aria-describedby="askd">
+      <header class="bar"><h2 id="askt"></h2></header>
+      <p id="askd"></p>
+      <div class="dlgb">
+        <span class="bk"><button type="button" class="btn" id="yes" aria-keyshortcuts="Enter Space">Yes, draw a new one</button><span class="keys" aria-hidden="true"><kbd>Enter</kbd><kbd>Space</kbd></span></span>
+        <span class="bk"><button type="button" class="btn plain" id="no" aria-keyshortcuts="Escape">No, keep it</button><span class="keys" aria-hidden="true"><kbd>Esc</kbd></span></span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("cv"), ctx=cv.getContext("2d");
+const still=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CELL=22, OX=(640-24*CELL)/2, TS=24*CELL;
+const off=document.createElement("canvas");off.width=off.height=640;const octx=off.getContext("2d");
+let cur=null, t0=0, lastDraw=0, nextBlink=0, blinkEnd=0, done=false, lastStatus="";
+const P=(x,y,w,h)=>ctx.fillRect(OX+Math.round(x)*CELL,OX+Math.round(y)*CELL,(w||1)*CELL,(h||1)*CELL);
+const say=s=>{if(s!==lastStatus){lastStatus=s;$("status").textContent=s}};
+
+// the effects every platform shares (src/fx.js, src/att.js) are put in here by build.mjs
+/*@EFFECTS@*/
+
+/* ---------- speech ---------- */
+let linked=false, speech=null, nextTalk=0, wx=WEATHER[0];
+let play=null, queue=[], nextAuto=0, autoIdx=0, rowEls=[];
+function markRow(pl){rowEls.forEach(e=>e.el.classList.toggle("on",!!pl&&e.name===pl.name))}
+const cityName=()=>{try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||"";const c=z.split("/").pop().replace(/_/g," ");return c&&c!=="UTC"?c:""}catch(e){return ""}};
+const clock=()=>{const n=new Date(),h=n.getHours(),m=n.getMinutes();return {h,text:`${h%12||12}${m?":"+String(m).padStart(2,"0"):""}${h<12?"am":"pm"}`}};
+function worldLines(){
+  const c=clock(), city=cityName(), at=city?" in {city}":"", out=wx.l.slice();
+  out.push("!"+wx.y);
+  if(c.h<5)out.push("its {time} and you are still awake. respect","its {time}. even the routers are asleep");
+  else if(c.h<12)out.push("good morning"+(city?" {city}":"")+". i have been awake for 0.3 seconds","its {time}. too early for combat");
+  else if(c.h<18)out.push("its {time}"+at+" and i have accomplished nothing","afternoon slump. my refresh rate is dropping");
+  else out.push("its {time}"+at+". prime scrolling hours","evening already. who took the daylight");
+  out.push("saw the headlines. humans are doing human things again");
+  return out;
+}
+function selfLines(d){
+  let lo=0,hi=0;d.stats.forEach((v,i)=>{if(v<d.stats[lo])lo=i;if(v>d.stats[hi])hi=i});
+  const out=[`my ${STATS[lo].toLowerCase()} is ${d.stats[lo]}. we dont talk about it`,`${STATS[hi].toLowerCase()} of ${d.stats[hi]}. yes i am bragging`,
+    "{rival} thinks they can take my {move}. cute",`i am ${d.rar===1||d.rar===3?"an":"a"} ${RARITY[d.rar].toLowerCase()} ${d.type.toLowerCase()} type and i will not be taking questions`,"!{rival} i know you can hear me","i am {name}. remember it"];
+  if(d.ups.length)out.push(`have you seen my ${d.ups[0]}. look at it`,`nobody else here has ${d.ups[0]==="double blades"||d.ups[0]==="speakers"||d.ups[0]==="cables"?"":"a "}${d.ups[0]} like mine`);
+  return out;
+}
+// Stand-in for the model. Not linked: one stock phrase. Linked: a scripted line built from tendencies, world and self.
+function compose(d){
+  if(!linked){const b=rp(d.bank);return {text:phrase(b),loud:b[0]==="!"}}
+  const tk=rp(d.tend), T=tk==="terminally online"?MEME:TEND[tk], roll=Math.random();
+  let s = roll<.13?"!"+T.y : roll<.5?rp(T.l) : roll<.78?rp(worldLines()) : rp(selfLines(d));
+  const loud=s[0]==="!"; if(loud)s=s.slice(1);
+  const rival=rp(SYL)+rp(END);
+  s=s.replace("{rival}",rival[0].toUpperCase()+rival.slice(1)).replace("{name}",d.name).replace("{move}",rp(d.moves)[0]).replace("{city}",cityName()).replace("{time}",clock().text);
+  return {text:loud?s.toUpperCase():s,loud};
+}
+function worldCell(){
+  const c=cityName();
+  $("world").textContent=linked?`World: ${clock().text}${c?", "+c:""}, ${wx.label} (weather is made up)`:"World: off until a model is linked";
+}
+
+function frame(now){
+  requestAnimationFrame(frame);
+  if(!cur)return;
+  if(now-lastDraw<(done?80:30))return;
+  lastDraw=now;
+  const d=cur, t=still?1.1:now/1000;
+  const rev=still?H:Math.min(H,(now-t0)/700*H);
+  if(rev>=H)done=true;
+
+  // a play is one move, skill or finisher animation. clicks queue them; left alone, a digi cycles through everything it has
+  // after a play, the digi goes back to idling for a good while before autoplay picks the next one
+  if(play&&now-play.t0>play.dur){play=null;nextAuto=now+9000+Math.random()*6000}
+  if(done&&!play){
+    let nx=null;
+    if(queue.length)nx=queue.shift();
+    else if(d.seq&&d.seq.length&&!still&&now>nextAuto){queue=d.seq[autoIdx++%d.seq.length].slice();nx=queue.shift()}
+    if(nx){play=Object.assign({},nx,{t0:now});markRow(play);speech=linked?{text:(play.name+"!").toUpperCase(),loud:true,t0:now}:null}
+  }
+  const pp=play?Math.min(1,(now-play.t0)/play.dur):0, k=play?Math.sin(pp*Math.PI):0;
+  const I=Math.max(.28,k), casting=k>.15;
+  if(done){
+    if(speech&&(speech.done||(still&&now-speech.t0>3500))){speech=null;nextTalk=now+(linked?1500+Math.random()*2500:3500+Math.random()*4500)}
+    if(!speech&&!play&&now>nextTalk){const c=compose(d);speech={text:c.text,loud:c.loud,t0:now}}
+    if(speech)speech.off=(now-speech.t0)*.17;
+  }
+  const verb=play?(play.kind==="move"?"uses":play.kind==="fin"?"lands":"casts"):"";
+  say(!done?`Receiving digi ${Math.round(rev/H*100)}%`:play?`${d.name} ${verb} ${play.name}`:speech?`${d.name}: ${speech.text}`:linked?`${d.name} is thinking`:`No model linked. ${d.name} only knows ${d.bank.length} stock phrases`);
+  if(!play)markRow(null);
+
+  const air=true;
+  const bob=still?0:Math.round(Math.sin(t*(air?2.2:3))*(air?1.2:.5))*CELL*.5;
+  if(now>nextBlink){blinkEnd=now+140;nextBlink=now+2200+Math.random()*3600}
+  let face=d.face;
+  if(casting||(speech&&speech.loud))face={line:d.face.line,eyes:[">","<"],mouth:d.face.line?"皿":"[皿]",brow:["\\","/"],cheek:null};
+  else if(!still&&now<blinkEnd)face=Object.assign({},d.face,{eyes:["-","-"]});
+  if(d.rar===4&&!still&&Math.random()<.3){const g="▓░▒█#?%&"[Math.floor(Math.random()*8)];face=Object.assign({},face,Math.random()<.5?{mouth:g}:{eyes:[g,face.eyes[1]]})}
+  const sg=still?null:smallGlitch(d,t);face=glitchFace(face,sg);
+  let shift=null;
+  if(d.rar===4&&!still&&Math.random()<.22){shift={};const y=3+Math.floor(Math.random()*17),s=Math.random()<.5?-1:1;for(let i=0;i<3;i++)shift[y+i]=s}
+
+  octx.clearRect(0,0,640,640);
+  paint(octx,d,{cell:CELL,ox:OX,oy:OX+bob,ab:3+(d.rar===4?k*5:0),rev,face,say:speech&&!still?speech:null,pulse:still?.3:Math.max(k,(Math.sin(t*4)+1)/4),shift,flick:!still,gl:sg?sg.row:-1});
+
+  ctx.clearRect(0,0,640,640);
+  ctx.fillStyle=`hsla(${d.h},90%,55%,${.12})`;
+  ctx.beginPath();ctx.ellipse(320,OX+TS+4,TS*.34,CELL*.6,0,0,Math.PI*2);ctx.fill();
+  const cast=front=>{
+    if(!done)return;
+    const is=(kind,key)=>play&&play.kind===kind&&(key===undefined||play.key===key);
+    if(d.rar>=2)d.ups.forEach(a=>{const kk=is("att",a)?k:0;fxAtt(d,a,t,kk,Math.max(.28,kk),front)});
+    if(d.rar>=3){const kk=is("aura")?k:0;fx(d,t,kk,Math.max(.28,kk),front)}
+    if(d.rar===4&&front)fxGlitch(d,t,is("glitch")?k:0);
+    if(play&&(play.kind==="move"||play.kind==="fin"))fxMove(d,play,t,k,pp,front);
+  };
+  cast(false);
+  ctx.save();ctx.beginPath();ctx.rect(OX,OX,TS,TS);ctx.clip();
+  // still arriving: static, only on the part of the screen that has not arrived yet
+  if(rev<H){const s=d.scr;ctx.fillStyle="rgba(255,255,255,.16)";for(let y=Math.max(s.y0,Math.floor(rev)+1);y<=s.y1;y++)for(let x=s.x0;x<=s.x1;x++)if(Math.random()<.12)ctx.fillRect(OX+x*CELL,OX+bob+y*CELL,CELL,CELL)}
+  ctx.drawImage(off,0,0);
+  ctx.restore();
+  cast(true);
+}
+
+/* ---------- page ---------- */
+// two kinds of digi can be shown: a spawned one from the full generator, or a free one from the basic layers
+let tier="spawned";
+const lists={spawned:[],free:[]}, KEYS={spawned:"digi.recent",free:"digi.recent.free"};
+const make=(seed,tr)=>(tr||tier)==="free"?makeFreeDigi(seed>>>0):makeDigi(seed>>>0);
+let recent=lists.spawned, count=0;
+const STARS=["","*","***","****","******"];
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+
+function thumb(d){
+  const b=el("button","","thumb");
+  b.type="button";b.title=d.name;
+  b.setAttribute("aria-label",`Show ${d.name}, ${RARITY[d.rar]} ${d.type} type`);
+  if(cur&&d.seed===cur.seed)b.setAttribute("aria-current","true");
+  const c=document.createElement("canvas");c.width=c.height=144;
+  const sp=document.createElement("canvas");sp.width=sp.height=144;
+  paint(sp.getContext("2d"),d,{cell:6,ox:0,oy:0,ab:0});
+  c.getContext("2d").drawImage(sp,0,0);
+  b.appendChild(c);
+  // rating plate: one star uncommon, three rare, four epic, six for glitched
+  const st=el("span",STARS[d.rar],"stars r"+d.rar);st.setAttribute("aria-hidden","true");b.appendChild(st);
+  b.addEventListener("click",()=>show(d.seed,false));
+  return b;
+}
+function drawRecent(){
+  const box=$("recent");box.textContent="";
+  recent.forEach(s=>box.appendChild(thumb(cur&&s===cur.seed?cur:make(s))));
+}
+
+function show(seed,fresh,want){
+  if(want&&want!==tier){tier=want;recent=lists[tier];$(tier==="free"?"tierF":"tierS").checked=true;coolEnd=0;tick()}
+  const d=make(seed);
+  cur=d;done=false;t0=performance.now();nextBlink=t0+2500;
+  speech=null;nextTalk=t0+1500;wx=rp(WEATHER);
+  play=null;queue=[];nextAuto=t0+6000;autoIdx=0;rowEls=[];
+  const ro=$("readout");
+  ro.style.setProperty("--p",`hsl(${d.h} 95% 78%)`);
+  ro.style.setProperty("--pd",`hsl(${d.h} 45% 60%)`);
+  ro.style.setProperty("--gl",`hsl(${d.h} 100% 60% / .55)`);
+  ro.style.setProperty("--bg",`hsl(${d.h} 60% 10%)`);
+
+  $("token").textContent=d.free?"FREE DIGI":`DIGI#${d.token}`;
+  const rt=$("rate");rt.textContent=STARS[d.rar];rt.className="rate r"+d.rar;rt.setAttribute("aria-label",RARITY[d.rar]);
+  const nm=$("name");nm.textContent=d.name;nm.classList.toggle("glitch",d.rar===4);
+  $("kind").textContent=`${RARITY[d.rar]} ${d.type} type`+(d.free?", free":"");
+  $("stats").innerHTML=STATS.map((s,i)=>{const on=Math.round(d.stats[i]/10);let segs="";for(let k=0;k<10;k++)segs+=k<on?'<i class="on"></i>':"<i></i>";return `<dt>${s}</dt><dd class="meter" aria-hidden="true">${segs}</dd><dd>${d.stats[i]}</dd>`}).join("");
+  const movePlay=n=>{const u=d.ups.find(x=>ATT[x].move===n);return {kind:"move",name:n,dur:1500,att:u||null}};
+  const rowBtn=(name,col,onPlay)=>{const b=el("button","","row"+(col?" col":""));b.type="button";b.addEventListener("click",onPlay);rowEls.push({el:b,name});return b};
+  const mv=$("moves");mv.textContent="";
+  d.moves.forEach(m=>{const li=el("li"),b=rowBtn(m[0],false,()=>{queue=[movePlay(m[0])];play=null});
+    b.appendChild(el("span","> "+m[0]));b.appendChild(el("span","Power "+m[1]));li.appendChild(b);mv.appendChild(li)});
+  d.auto=d.skills.map((k,i)=>i<d.ups.length?{kind:"att",key:d.ups[i],name:k.n,dur:1800}:k.n.endsWith(" aura")?{kind:"aura",name:k.n,dur:2400}:{kind:"glitch",name:k.n,dur:2000});
+
+  const td=$("tend");td.textContent="";d.tend.forEach(t=>td.appendChild(el("li",t[0].toUpperCase()+t.slice(1)+(t==="terminally online"?", 5% have this":""))));
+  $("sp").textContent=buildPrompt(d);$("copy").textContent="Copy seed prompt";worldCell();
+  const adv=$("adv");adv.textContent="";
+  if(d.skills.length){
+    adv.appendChild(el("h2",(d.skills.length>1?"Skills":"Skill")+". Select to play","h"));
+    const sl=el("ul","","combos");
+    d.skills.forEach((k,i)=>{const li=el("li"),b=rowBtn(k.n,true,()=>{queue=[d.auto[i]];play=null}),sp=el("span");
+      sp.appendChild(el("b","> "+k.n));sp.appendChild(document.createTextNode(": "+k.d));b.appendChild(sp);li.appendChild(b);sl.appendChild(li)});
+    adv.appendChild(sl);
+    adv.appendChild(el("h2",(d.combos.length>1?"Combos":"Combo")+". Select to play the chain","h"));
+    const ul=el("ul","","combos");
+    d.combos.forEach(c=>{const li=el("li"),b=rowBtn(c.n,true,()=>{queue=c.steps.map(movePlay).concat([{kind:"fin",name:c.n,dur:1900}]);play=null});
+      b.appendChild(el("span","> "+c.seq));const res=el("span","","res");res.appendChild(el("b",c.n));res.appendChild(document.createTextNode(", "+c.d));b.appendChild(res);li.appendChild(b);ul.appendChild(li)});
+    adv.appendChild(ul);
+  }else adv.appendChild(el("p","No skill or combos. Those start at Rare.","none"));
+
+  // autoplay order: every move, then every skill, then every combo chain
+  d.seq=d.moves.map(m=>[movePlay(m[0])]).concat(d.auto.map(a=>[a]),d.combos.map(c=>c.steps.map(movePlay).concat([{kind:"fin",name:c.n,dur:1900}])));
+  const tr=$("traits");tr.textContent="";
+  d.traits.forEach(t=>tr.appendChild(el("li",t[1]===null?t[0]:`${t[0]}: ${t[1]}`)));
+  const rr=$("rare"), pct=v=>{const x=v*100;return (x>=10?Math.round(x):x.toFixed(1))+"%"};rr.textContent="";
+  if(d.free){
+    // a free digi is picked from the short lists in FREE, so what it shows here is what it is limited to
+    $("rareh").textContent="What a free digi is built from";
+    const tot=FREE.rarity.reduce((a,b)=>a+b,0);
+    [`${RARITY[d.rar]} ${pct(FREE.rarity[d.rar]/tot)}`,`${FREE.frames.length} of ${PLANS.length} frames`,"Slim and cube heads",`${FREE.antennas.length} of ${Object.keys(ANT_BOOST).length} antennas`,
+     `${FREE.upgrades.length} of ${Object.keys(ATT).length} attachments, on a Rare only`,"Plain casing colours","Never Epic or Glitched","Stays at the AI stage"].forEach(x=>rr.appendChild(el("li",x)));
+  }else{
+    $("rareh").textContent="How rare its looks are";
+    const lo=lookOdds(d);
+    lo.rows.forEach(x=>rr.appendChild(el("li",`${x[0]} ${pct(x[1])}`)));
+    rr.appendChild(el("li","Face: 1 of 45,000"));
+    rr.appendChild(el("li",`This combination: 1 in ${Math.round(1/lo.combo).toLocaleString("en-US")}`));
+  }
+  $("match").textContent=`Beats ${d.beats} types. Weak to ${d.weak} types.`;
+  $("seed").textContent=d.hex;
+  cv.setAttribute("aria-label",`Pixel sprite of ${d.name}, a screen-headed entity with the face ${d.faceText}`);
+  $("say").textContent=`${d.name}, ${RARITY[d.rar]} ${d.type} type`;
+
+  if(fresh){
+    count++;$("count").textContent=String(count).padStart(6,"0");
+    if(d.rar>=2)startCool();else{coolEnd=0;tick()}
+  }
+  recent=lists[tier]=[d.seed].concat(recent.filter(s=>s!==d.seed)).slice(0,24);
+  try{localStorage.setItem(KEYS[tier],JSON.stringify(recent))}catch(e){}
+  $("recentl").textContent=(d.free?"Free digis":"Spawned digis")+" you generated lately, saved in this browser";
+  drawRecent();
+  const h=(d.free?"free-":"digi-")+d.hex;
+  try{if(location.hash!=="#"+h)location.hash=h}catch(e){}
+}
+
+function newSeed(){
+  try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]}catch(e){return Math.floor(Math.random()*4294967296)}
+}
+// a shared link: #digi-<seed> is a spawned digi, #free-<seed> a free one
+function fromHash(){const m=/^#(digi|free)-([0-9a-f]{8})$/.exec(location.hash||"");return m?{seed:parseInt(m[2],16),tier:m[1]==="free"?"free":"spawned"}:null}
+
+// Rare and above: the generate button cools down for 10 seconds, and clicking it early asks first
+const GEN="Generate another digi";
+let coolEnd=0, coolTimer=null;
+function tick(){
+  const left=Math.ceil((coolEnd-Date.now())/1000), b=$("gen");
+  if(coolEnd&&left>0)b.textContent=`${GEN} (${left})`;
+  else{b.textContent=GEN;coolEnd=0;clearInterval(coolTimer);coolTimer=null}
+}
+function startCool(){coolEnd=Date.now()+10000;clearInterval(coolTimer);coolTimer=setInterval(tick,250);tick()}
+const ask=$("ask");
+function openAsk(){
+  const r=RARITY[cur.rar];
+  $("askt").textContent=`${r} digi`;
+  $("askd").textContent=`You got ${r==="Epic"?"an":"a"} ${r}: ${cur.name}. Are you sure you want to draw a new one? It stays in your recently generated list.`;
+  ask.hidden=false;$("yes").focus();
+}
+function closeAsk(yes){ask.hidden=true;if(yes)show(newSeed(),true);$("gen").focus()}
+$("gen").addEventListener("click",()=>{if(cur&&cur.rar>=2&&Date.now()<coolEnd)openAsk();else show(newSeed(),true)});
+$("yes").addEventListener("click",()=>closeAsk(true));
+$("no").addEventListener("click",()=>closeAsk(false));
+ask.addEventListener("click",e=>{if(e.target===ask)closeAsk(false)});
+const concept=$("concept");
+function closeConcept(){concept.hidden=true;$("conceptbtn").focus()}
+$("conceptbtn").addEventListener("click",()=>{concept.hidden=false;$("pitch").scrollTop=0;$("conclose").focus()});
+$("conclose").addEventListener("click",closeConcept);
+concept.addEventListener("click",e=>{if(e.target===concept)closeConcept()});
+document.addEventListener("keydown",e=>{
+  if(!concept.hidden){
+    if(e.key==="Escape"){e.preventDefault();closeConcept()}
+    else if(e.key==="Tab"){const f=[...concept.querySelectorAll("#pitch,a,button")],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1))%f.length].focus()}
+    return;
+  }
+  if(ask.hidden)return;
+  if(e.key==="Enter"||e.key===" "||e.key==="Spacebar"){e.preventDefault();closeAsk(true)}
+  else if(e.key==="Escape"){e.preventDefault();closeAsk(false)}
+  else if(e.key==="Tab"){e.preventDefault();(document.activeElement===$("yes")?$("no"):$("yes")).focus()}
+});
+$("talk").addEventListener("click",()=>{speech=null;nextTalk=0});
+$("link").addEventListener("change",e=>{linked=e.target.checked;speech=null;nextTalk=0;worldCell()});
+$("copy").addEventListener("click",()=>{
+  const b=$("copy"), fail=()=>{b.textContent="Select the text above and copy it"};
+  try{navigator.clipboard.writeText($("sp").textContent).then(()=>{b.textContent="Copied"},fail)}catch(e){fail()}
+});
+window.addEventListener("hashchange",()=>{const s=fromHash();if(s&&(!cur||s.seed!==cur.seed||s.tier!==tier))show(s.seed,false,s.tier)});
+// switching kind brings back the last one of that kind, or draws a first one
+document.querySelectorAll('input[name="tier"]').forEach(r=>r.addEventListener("change",()=>{if(!r.checked||r.value===tier)return;const l=lists[r.value];if(l.length)show(l[0],false,r.value);else show(newSeed(),true,r.value)}));
+
+// tiled star wallpaper
+(function(){
+  const s=128,dp=Math.min(2,window.devicePixelRatio||1),c=document.createElement("canvas");c.width=c.height=s*dp;
+  const x=c.getContext("2d"),r=mulberry32(1997),cols=["#ffffff","#ffe66b","#8fe9ff","#ff9be6"];
+  for(let i=0;i<28;i++){x.fillStyle=cols[Math.floor(r()*4)];x.globalAlpha=.3+r()*.7;const px=Math.floor(r()*s)*dp,py=Math.floor(r()*s)*dp;
+    if(r()<.14){x.fillRect(px-dp,py,3*dp,dp);x.fillRect(px,py-dp,dp,3*dp)}else x.fillRect(px,py,dp,dp)}
+  try{document.body.style.backgroundImage=`url(${c.toDataURL()})`;document.body.style.backgroundSize=s+"px"}catch(e){}
+})();
+
+// recents live in this browser only
+for(const k in KEYS)try{const saved=JSON.parse(localStorage.getItem(KEYS[k])||"[]");if(Array.isArray(saved))lists[k]=saved.filter(n=>Number.isInteger(n)&&n>=0&&n<=4294967295).slice(0,24)}catch(e){}
+recent=lists[tier];
+// glitched ratings look normal most of the time, then break for a moment
+if(!still){
+  let burstEnd=0, nextBurst=Date.now()+1500;
+  setInterval(()=>{
+    const now=Date.now();
+    if(now>nextBurst){burstEnd=now+350+Math.random()*500;nextBurst=burstEnd+1800+Math.random()*4200}
+    const on=now<burstEnd;
+    document.querySelectorAll(".stars.r4,.rate.r4").forEach(e=>{
+      if(on){
+        const g="^%#@&?!$§¤※◆▓░▒█", a=STARS[4].split(""), n=1+Math.floor(Math.random()*4);
+        for(let i=0;i<n;i++)a[Math.floor(Math.random()*a.length)]=g[Math.floor(Math.random()*g.length)];
+        e.textContent=a.join("");e.classList.add("gl");
+      }else if(e.classList.contains("gl")){e.textContent=STARS[4];e.classList.remove("gl")}
+    });
+  },120);
+}
+const first=fromHash();
+if(first)show(first.seed,true,first.tier);else show(newSeed(),true);
+requestAnimationFrame(frame);
+try{document.fonts.load("32px DotGothic16","●ω皿").then(drawRecent)}catch(e){}
+</script>
+</body>
+</html>

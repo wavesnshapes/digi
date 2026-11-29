@@ -42,6 +42,9 @@ try {
   await page.getByRole('heading', { name: 'My digis' }).waitFor();
   assert.deepEqual(walletCalls, ['eth_requestAccounts', 'personal_sign']);
   await page.getByText(/ #1, /).waitFor(); await page.getByText(/ #2, /).waitFor();
+  // each digi is drawn from its seed with the drawing code of the public page
+  assert.equal(await page.locator('canvas.portrait').count(), 2);
+  assert.ok(await page.evaluate(() => { const c = document.querySelector('canvas.portrait'), d = c.getContext('2d').getImageData(0, 0, 144, 144).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; }) > 1500, 'the portrait is drawn');
   assert.equal(await page.getByRole('link', { name: 'See it' }).first().getAttribute('href'), '/#digi-00beef01');
   const cookies = await page.context().cookies();
   const c = cookies.find((x) => x.name === '__Host-digi_session');
