@@ -50,6 +50,8 @@
     $('signedOut').hidden = true; $('signedIn').hidden = false; $('who').hidden = false;
     const a = me.addresses[0]; $('addr').textContent = a.slice(0, 6) + '...' + a.slice(-4);
     await Promise.all([loadDigis(), loadPasses()]);
+    // the testnet spawn page is linked only while the service has it switched on
+    api('GET', '/site').then((s) => { $('spawnLink').hidden = !s.spawn_page; }, () => {});
     if (location.hash === '#pair') $('code').focus();
   }
   // The digi itself, drawn from its seed by the same generator every companion uses (digi.js, built from src/).

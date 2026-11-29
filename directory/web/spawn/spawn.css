@@ -1,0 +1,10 @@
+[hidden]{display:none!important}
+ol{margin:0 0 12px;padding-left:22px}
+li{margin-bottom:6px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px}
+.facts dt{color:var(--dim)}
+.facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.mono{font-size:13px}
+#qty{width:5em;text-transform:none;letter-spacing:0}
+#done p{margin-top:16px}
+a.home:focus-visible{outline:3px solid var(--warn);outline-offset:2px}

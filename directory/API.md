@@ -121,6 +121,8 @@ The server refuses any other domain, URI, chain, statement, a lifetime over 10 m
 
 `GET /growth/settings` returns the current settings and the dated change log.
 
+`GET /site` returns `{ "chain_id", "contract", "spawn_page" }`: which chain and contract this site reads, and whether the testnet spawn page at `/spawn/` is switched on (`SPAWN_PAGE=1`). `spawn_page` is always false on Ethereum mainnet. The spawn page sends its transactions from the owner's wallet straight to the contract. The service is not involved and still holds no key.
+
 ## Not in this version
 
-Card sign-in and checkout (Stripe is the chosen provider, nothing is built), the spawn itself, battles, linking several wallets to one account.
+Card sign-in and checkout (Stripe is the chosen provider, nothing is built), the mainnet spawn, the keeper that delivers orders, battles, linking several wallets to one account.

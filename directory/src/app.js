@@ -20,6 +20,7 @@ export const DEFAULTS = {
   ownershipMaxAge: 60, logChunk: 2000, maxChunksPerSync: 10, reorgDepth: 12,
   maxPassesPerAccount: 20, maxReportTokens: 1e9,
   adminToken: '', ipHeader: 'cf-connecting-ip',
+  spawnPage: false, // the testnet spawn page. Off unless the host turns it on, and never on for mainnet
 };
 
 class HttpError extends Error {
@@ -378,6 +379,14 @@ export function createApp({ db, chain, config: given = {}, now = () => Date.now(
       const d = await db.first('SELECT counted FROM growth_daily WHERE account_id = ? AND platform = ? AND token_id = ? AND day = ?', p.accountId, p.platform, token_id, day);
       return { token_id, stage: g.stage, total: g.total, today: { counted: d ? d.counted : 0, cap: st.daily_cap }, duplicate: fresh.changes !== 1, settings: publicSettings(st) };
     },
+
+    // --- what the pages need to know about this site. Public, nothing secret, nothing about the caller ---
+    // spawn_page is the switch for the testnet spawn page. It cannot be on for Ethereum mainnet: no spawn there
+    // before an independent audit.
+    'GET /site': async () => ({
+      chain_id: cfg.chainId, contract: chain.contract || ZERO_ADDRESS,
+      spawn_page: !!cfg.spawnPage && cfg.chainId !== 1 && !!chain.contract && chain.contract !== ZERO_ADDRESS,
+    }),
 
     // --- growth settings: public to read, with their dated change log ---
     'GET /growth/settings': async () => {

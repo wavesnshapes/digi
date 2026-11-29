@@ -19,6 +19,34 @@ jobs:
           git diff --exit-code
       - name: Golden vectors, free tier and stage phrases
         run: node --test test/golden.test.mjs
+  # the built pages in a real browser: the public page on its own, the signed-in pages against the service, and
+  # the whole spawn against the real contract on a local chain
+  site:
+    runs-on: ubuntu-latest
+    env:
+      NPM_CONFIG_ALLOW_GIT: all
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - name: The public page
+        run: npm run e2e
+      - run: npm ci
+        working-directory: directory
+      - name: Sign-in, pairing and growth in the pages
+        run: npm run e2e
+        working-directory: directory
+      - run: npm ci
+        working-directory: contracts
+      - name: The spawn, from order to "my digis"
+        run: npm run e2e:spawn
+        working-directory: directory
   plugin:
     runs-on: ubuntu-latest
     steps:

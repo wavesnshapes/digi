@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>spawn a digi (testnet) - digi.directory</title>
+<link rel="stylesheet" href="../account/account.css">
+<link rel="stylesheet" href="spawn.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="home" href="../">digi.directory</a>
+    <span id="who" hidden><span id="addr"></span></span>
+  </header>
+
+  <h1>Spawn a digi</h1>
+  <p class="warn" id="testnet" hidden><strong>Testnet only.</strong> This runs on <span id="chainName"></span> with test ether. Nothing here is worth anything, and the contract has not been audited.</p>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <section id="closed" hidden>
+    <p>Spawning is not open yet. <a class="home" href="../">Generate a digi</a> while you wait.</p>
+  </section>
+
+  <section id="connect" hidden>
+    <p>Spawning takes two steps, so nobody can know which digi they get before they have paid for it. Not you, not me.</p>
+    <ol>
+      <li><strong>You order.</strong> One transaction from your wallet. You pay now. It cannot be cancelled or refunded.</li>
+      <li><strong>It is delivered.</strong> Two blocks later the contract draws your digi and puts it in your wallet. Anyone can send that second transaction, and who sends it cannot change what you get.</li>
+    </ol>
+    <p>The digi is fixed the moment it spawns. Nothing can change it afterward.</p>
+    <div id="wallets"></div>
+    <p id="noWallet" hidden>I can't see a wallet in this browser. Open this page in a browser that has your Ethereum wallet.</p>
+    <p class="small">This page asks your wallet for your address and for the spawn transaction. It never asks for an approval or a signature over anything else. Check the contract address your wallet shows against the one below.</p>
+  </section>
+
+  <section id="order" hidden>
+    <dl class="facts">
+      <dt>Price</dt><dd id="price"></dd>
+      <dt>Left</dt><dd id="left"></dd>
+      <dt>Contract</dt><dd id="contract" class="mono"></dd>
+    </dl>
+    <p id="shut" class="warn" hidden></p>
+    <form id="form">
+      <label for="qty">How many</label>
+      <input id="qty" type="number" min="1" value="1" inputmode="numeric" required>
+      <button id="go">Order</button>
+    </form>
+    <p class="small" id="total"></p>
+    <p class="small">You pay when you order. It cannot be cancelled or refunded, and you cannot pick which digi you get.</p>
+  </section>
+
+  <section id="waiting" hidden>
+    <h2>Order <span id="orderId"></span></h2>
+    <p id="waitText"></p>
+    <div id="self" class="box" hidden>
+      <p>Nobody has delivered it yet. You can send the delivery yourself. It costs a little gas and it cannot change which digi you get.</p>
+      <button id="deliver">Deliver it now</button>
+    </div>
+  </section>
+
+  <section id="done" hidden>
+    <h2>Spawned</h2>
+    <ul id="digis" class="cards"></ul>
+    <p><a class="home" href="../account/">Sign in to see your digis</a> and bring them into your tools. <button id="again" class="quiet">Spawn another</button></p>
+  </section>
+</main>
+<script src="../digi.js"></script>
+<script src="spawn.js"></script>
+</body>
+</html>

@@ -13,7 +13,7 @@ function get(env) {
       config: {
         domain: env.SITE_DOMAIN, origin: env.SITE_ORIGIN,
         chainId: Number(env.CHAIN_ID), deployBlock: Number(env.DEPLOY_BLOCK || 0),
-        adminToken: env.ADMIN_TOKEN || '',
+        adminToken: env.ADMIN_TOKEN || '', spawnPage: env.SPAWN_PAGE === '1',
       },
     });
   }

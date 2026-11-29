@@ -59,6 +59,13 @@ Version 1 is frozen: `node test/golden.mjs` will not rewrite its file.
 Free digis come from `makeFreeDigi` in `src/free.js`, which has its own tables and cannot change a spawned digi. They roll Common, Uncommon or Rare. Stage phrases (AI, AGI, ASI) are in `src/stages.js`. The small screen glitches of Rare and Epic digis are in `src/glitch.js`.
 
 ```
-node build.mjs     # rebuild the plugins from src/
-npm test           # golden vectors and the rest of the core checks
+node build.mjs     # rebuild the plugins and the digi.directory page from src/
+npm test           # golden vectors, the rest of the core checks, and the built page
+npm run e2e        # the built page in Chromium (needs Playwright)
 ```
+
+## The digi.directory page
+
+`src/demo.html` is the public page of digi.directory. `build.mjs` writes it into `directory/web/` (`index.html`, `demo.css`, `demo.js`, `digi.js`, `fonts/`) with the core, the look odds, the canvas drawing and the effects put in from `src/`, so the page shows the same digi as every companion for the same seed. It loads nothing from any other site: the font is the bundled DotGothic16 subset. `digi.js` is also what the signed-in pages and the spawn page draw with.
+
+The service in `directory/` serves that folder. It also works as plain static files. Links: `#digi-<8 hex digits>` opens a spawned digi, `#free-<8 hex digits>` a free one.

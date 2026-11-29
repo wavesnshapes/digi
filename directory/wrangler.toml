@@ -24,3 +24,5 @@ SITE_ORIGIN = "https://REPLACE_WITH_STAGING_HOST"
 CHAIN_ID = "11155111"
 DIGI_CONTRACT = "0x0000000000000000000000000000000000000000"
 DEPLOY_BLOCK = "0"
+# "1" turns on the testnet spawn page at /spawn/. It stays off on mainnet whatever this says.
+SPAWN_PAGE = "0"
