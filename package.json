@@ -31,7 +31,7 @@
   ],
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test/golden.test.mjs test/companions.test.mjs test/account.test.mjs test/owned.test.mjs",
-    "e2e": "node test/app.e2e.mjs"
+    "test": "node --test test/golden.test.mjs test/companions.test.mjs test/demo.test.mjs test/account.test.mjs test/owned.test.mjs",
+    "e2e": "node test/app.e2e.mjs && node test/demo.e2e.mjs"
   }
 }

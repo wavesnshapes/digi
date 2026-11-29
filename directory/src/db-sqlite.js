@@ -2,9 +2,9 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 
-export async function sqliteDatabase(path = ':memory:') {
+export async function sqliteDatabase(path = ':memory:', schema = new URL('../schema.sql', import.meta.url)) {
   const db = new DatabaseSync(path);
-  db.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(schema, 'utf8'));
   return {
     first: async (sql, ...p) => db.prepare(sql).get(...p) ?? null,
     all: async (sql, ...p) => db.prepare(sql).all(...p),

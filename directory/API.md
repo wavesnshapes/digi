@@ -117,10 +117,24 @@ Expiration Time: <now + 5 minutes>
 ```
 The server refuses any other domain, URI, chain, statement, a lifetime over 10 minutes, a used or unknown nonce, and extra lines. Smart contract wallets are accepted through ERC-1271, which is a read, not a transaction.
 
+## Spawning
+
+| Route | Does |
+| :- | :- |
+| `GET /spawn/info` (public) | The spawn right now: `open`, `price_wei`, `remaining`, `max_per_tx`, `contract`, `chain_id`, the call selectors the spawn page needs, and `card` (`enabled`, `available`, `test_mode`, `unit_amount`, `currency`, `max_quantity`, `hold_seconds`). |
+| `POST /checkout` `{ "quantity" }` (owner) | Starts a Stripe Checkout for the signed-in wallet. Returns `{ "url" }`. Refuses up front when the spawn is closed, sold out, or card spawn is paused. |
+| `POST /me/delete` `{ "confirm": "delete my account" }` (owner) | Deletes the account, its sessions, passes and growth. |
+
+**Wallet spawn** is a transaction the buyer sends from `/spawn/`: `spawn(quantity)` on the contract with `price * quantity`. This service does not send it and cannot. The digi arrives about two blocks later, when the keeper calls `deliver`.
+
+**Card spawn**: the buyer pays on Stripe's page. Stripe tells the signer worker with a signed webhook. The signer worker orders a held digi for the wallet that was signed in. If the order cannot be placed, the payment is refunded.
+
+Companions never call any of this.
+
 ## Public
 
 `GET /growth/settings` returns the current settings and the dated change log.
 
 ## Not in this version
 
-Card sign-in and checkout (Stripe is the chosen provider, nothing is built), the spawn itself, battles, linking several wallets to one account.
+A built-in wallet for card buyers who have none (they need a wallet to sign in today), real card payments (test mode only, off until legal review), battles, linking several wallets to one account.

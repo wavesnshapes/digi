@@ -1,0 +1,23 @@
+# The signer worker (spawn keeper + card spawner). Deployed apart from the account service. Not deployed yet.
+# Secrets, set with `wrangler secret put`, never committed and never created before Onur says so:
+#   RPC_URL, KEEPER_KEY, CARD_KEY, STRIPE_KEY (test mode: sk_test_ or rk_test_), STRIPE_WEBHOOK_SECRET
+# Real payments stay off unless ALLOW_LIVE_PAYMENTS is set to "legal-review-done". Do not set it before legal review.
+name = "digi-signers-staging"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "digi-signers-staging"
+database_id = "REPLACE_WITH_D1_ID"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+CHAIN_ID = "11155111"
+DIGI_CONTRACT = "0x0000000000000000000000000000000000000000"
+MAX_FEE_GWEI = "50"
+CARD_UNIT_AMOUNT = "0"
+CARD_CURRENCY = "usd"
+CARD_MAX_QUANTITY = "5"

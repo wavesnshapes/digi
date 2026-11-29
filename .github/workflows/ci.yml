@@ -26,6 +26,8 @@ jobs:
         working-directory: directory
       - name: Signing in, owned digis, growth and offline, against the real service code
         run: node --test test/account.test.mjs test/owned.test.mjs
+      - name: The digi.directory page is the core, with nothing inline and nothing from another site
+        run: node --test test/demo.test.mjs
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -39,6 +41,8 @@ jobs:
         working-directory: directory
       - name: The app page and the OpenCode Desktop build in a browser
         run: node test/app.e2e.mjs
+      - name: The digi.directory page in a browser
+        run: node test/demo.e2e.mjs
   plugin:
     runs-on: ubuntu-latest
     steps:

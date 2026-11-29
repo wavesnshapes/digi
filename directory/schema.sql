@@ -106,3 +106,15 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   window_start INTEGER NOT NULL,
   count INTEGER NOT NULL
 );
+
+-- Card checkouts started by an account. A record of who asked for what; payment and delivery are tracked by the
+-- signer worker in its own database. No card data ever reaches this service.
+CREATE TABLE IF NOT EXISTS card_orders (
+  stripe_session TEXT PRIMARY KEY,
+  account_id TEXT,                           -- emptied if the account is deleted
+  address TEXT NOT NULL,
+  quantity INTEGER NOT NULL,
+  unit_amount INTEGER NOT NULL,
+  currency TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
