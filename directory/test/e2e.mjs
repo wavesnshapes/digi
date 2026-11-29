@@ -41,7 +41,7 @@ try {
   await page.getByRole('button', { name: /Sign in with/ }).click();
   await page.getByRole('heading', { name: 'My digis' }).waitFor();
   assert.deepEqual(walletCalls, ['eth_requestAccounts', 'personal_sign']);
-  await page.getByText('digi #1').waitFor(); await page.getByText('digi #2').waitFor();
+  await page.getByText(/ #1, /).waitFor(); await page.getByText(/ #2, /).waitFor();
   assert.equal(await page.getByRole('link', { name: 'See it' }).first().getAttribute('href'), '/#digi-00beef01');
   const cookies = await page.context().cookies();
   const c = cookies.find((x) => x.name === '__Host-digi_session');
@@ -71,8 +71,8 @@ try {
   steps.push('companion listed digis and reported growth, page shows it');
 
   node.move(2, '0x' + '99'.repeat(20)); // sold
-  await page.reload(); await page.getByText('digi #1').waitFor();
-  assert.equal(await page.getByText('digi #2').count(), 0);
+  await page.reload(); await page.getByText(/ #1, /).waitFor();
+  assert.equal(await page.getByText(/ #2, /).count(), 0);
   steps.push('a transferred digi left the account');
 
   await page.getByRole('button', { name: 'Remove' }).click();

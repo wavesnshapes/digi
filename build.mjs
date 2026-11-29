@@ -11,6 +11,8 @@ const oc=new URL('./opencode/',import.meta.url);mkdirSync(oc,{recursive:true});
 const ochead='// digi for OpenCode: generated from src/ by build.mjs. Edit the sources, not this file.\n// @ts-nocheck\nimport { Plugin } from "@opencode/plugin/tui"\nimport { BoxRenderable, RGBA } from "@opentui/core"\n';
 writeFileSync(new URL('tui.ts',oc),ochead+[s('data.js'),s('make.js'),s('free.js'),s('stages.js'),s('who.js'),s('glitch.js'),s('plays.js'),s('sprite-glue.js'),s('fx.js'),s('att.js'),s('prompt.js'),s('oc-main.js')].join('\n'));
 writeFileSync(new URL('index.ts',oc),'// digi for OpenCode: the server part. The digi itself is the terminal UI part in tui.ts.\nimport { Plugin } from "@opencode/plugin"\n\nexport default Plugin.define({ id: "wavesnshapes.digi", setup() {} })\n');
+// digi.directory's signed-in pages: the generator alone, so a seed read from the chain can be named in the browser
+writeFileSync(new URL('./directory/web/core.js',import.meta.url),head+[s('data.js'),s('make.js')].join('\n'));
 console.log('built');
 
 // OpenCode Desktop: the desktop app's own page (src/app.html), mounted inside the OpenCode window. Every change to the

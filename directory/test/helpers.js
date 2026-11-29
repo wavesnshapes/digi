@@ -107,3 +107,10 @@ export async function rig(config = {}) {
   return t;
 }
 export { unhex, hex };
+
+// A wallet from a given private key (hex, no 0x), for tests that need a funded account on a real local chain.
+export function walletFromKey(keyHex) {
+  const key = unhex(keyHex);
+  const address = '0x' + hex(keccak(secp256k1.getPublicKey(key, false).slice(1)).slice(12));
+  return { address, checksum: checksumAddress(address), sign(message) { const s = secp256k1.sign(personalHash(message), key); return '0x' + hex(s.toCompactRawBytes()) + (27 + s.recovery).toString(16); } };
+}

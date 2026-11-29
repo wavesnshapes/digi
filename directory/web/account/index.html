@@ -28,6 +28,8 @@
     <p id="stale" class="warn" hidden>I couldn't reach Ethereum just now, so this is the last list I saw.</p>
     <ul id="digis" class="cards"></ul>
     <p id="noDigis" hidden>No spawned digis in this wallet yet.</p>
+    <p id="paid" class="warn" hidden>Paid. Your digi is on its way and shows up here in a minute or two.</p>
+    <p><a class="home" href="/spawn/">Spawn a digi</a></p>
 
     <h2 id="pair">Approve a platform</h2>
     <p>Your companion shows a code. Type it here to let it show your digis.</p>
@@ -45,8 +47,14 @@
     <h2>Approved platforms</h2>
     <ul id="passes" class="cards"></ul>
     <p id="noPasses" hidden>Nothing approved yet.</p>
+
+    <h2>Delete my account</h2>
+    <p class="small">Removes your account, your approved platforms and all growth from digi.directory. Your wallet and your digis are not touched: they were never stored here. This can't be undone.</p>
+    <button id="del" class="quiet">Delete my account</button>
+    <button id="delYes" hidden>Yes, delete everything</button>
   </section>
 </main>
+<script src="/core.js"></script>
 <script src="account.js"></script>
 </body>
 </html>

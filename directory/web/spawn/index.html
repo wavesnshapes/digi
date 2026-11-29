@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spawn a digi - digi.directory</title>
+<link rel="stylesheet" href="/account/account.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="home" href="/">digi.directory</a>
+    <a class="home" href="/account/">My digis</a>
+  </header>
+
+  <h1>Spawn a digi</h1>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <section id="closed" hidden><p>Spawning is closed right now. Come back soon.</p></section>
+  <section id="soldOut" hidden><p>Every digi has been spawned. None left.</p></section>
+
+  <section id="shop" hidden>
+    <p>You get a random digi from the ones that are left. <strong>You find out which one after you pay.</strong> It is yours for good, and nothing about it ever changes.</p>
+    <p class="small"><span id="left"></span> left. <span id="priceLine"></span></p>
+    <form id="qtyForm">
+      <label for="qty">How many</label>
+      <input id="qty" type="number" min="1" value="1" inputmode="numeric" required>
+    </form>
+
+    <h2>With a wallet</h2>
+    <p class="small">One transaction on Ethereum. <strong>No refund and no cancel once you send it.</strong> Your digi arrives about half a minute later, with nothing more to sign.</p>
+    <div id="wallets"></div>
+    <p id="noWallet" class="small" hidden>I can't see a wallet in this browser.</p>
+
+    <div id="cardBox" hidden>
+      <h2>With a card</h2>
+      <p class="small">You pay on Stripe's page. I never see your card. The digi goes to the wallet you signed in with, and it can't be transferred for <span id="hold"></span> after a card spawn.</p>
+      <p id="testMode" class="warn" hidden>Test mode. No real money moves.</p>
+      <p id="needSignIn" hidden><a class="home" href="/account/">Sign in first</a>, so I know which wallet gets the digi.</p>
+      <button id="card" hidden>Pay by card</button>
+    </div>
+  </section>
+
+  <section id="progress" class="box" hidden>
+    <p id="step"></p>
+    <p class="small" id="stepNote"></p>
+    <p id="done" hidden><a class="home" href="/account/">See my digis</a></p>
+  </section>
+</main>
+<script src="spawn.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # digi.directory service: threat model and privacy note
 
-Release candidate, 2026-11-29. This is my own review, not an audit. **Get an independent security review of sign-in and passes before real owners use it.**
+Release candidate, 2026-11-29. Covers the account service and the signer worker. This is my own review, not an audit. **Get an independent security review of sign-in and passes before real owners use it.**
 
 ## What it protects
 
@@ -34,7 +34,7 @@ What it does **not** protect, by design: the NFT itself (the service cannot move
 | Stages only go up | Stored stage is `MAX(old, new)`. | `growth.test.js` |
 | Nobody signed in, no requests | The server cannot enforce this, the companions must. The API is shaped so the first call is `pair/start`. Companion RC must test it. | not testable here |
 | Chat text never leaves the machine | Strict bodies: three named fields on the activity report, anything else is a 400 and is not stored. | `growth.test.js` |
-| The service holds no user keys | It holds no key of any kind today. See "spawn keeper" below. | `auth.test.js` |
+| The service holds no user keys | The account service holds no key of any kind. The signer worker holds two keys of its own, see below. | `auth.test.js` |
 
 ## Threats and what answers them
 
@@ -59,14 +59,42 @@ What it does **not** protect, by design: the NFT itself (the service cannot move
 
 ## Known gaps
 
-- Not audited. Not load tested. Not run against a real wallet, a real chain or the real contract yet.
+- Not audited. Not load tested. Run against the real contract on a local chain only: not against a real wallet or a public chain yet.
 - One wallet per account. No account recovery, because the wallet is the account.
 - ERC-6492 (smart wallets not deployed yet) is not supported. Some embedded wallets need it. Check when the card provider is chosen.
 - No second RPC provider.
 - Rate limits trust the `CF-Connecting-IP` header, which is only safe behind Cloudflare.
-- No account deletion route yet. Needed before real users, and part of the legal review.
 
-## Coming changes that add risk (designed for, not built)
+## The signer worker (keeper and card spawner)
 
-- **Spawn keeper.** The two-step spawn needs someone to send the second transaction, and digi.directory is expected to. That means a funded key on a server. It is the service's own key, not a user's, so rule 9 holds, but today the service has no key at all and can sign nothing. Recommendation: a separate small worker with its own low-balance key, no access to the accounts database, and the buyer can always make the call themselves if it is down. Keep it out of this service so "the account service cannot send a transaction" stays true and testable.
-- **Card spawn (Stripe).** Needs a webhook, a way to deliver the digi, and the hold. Card buyers still sign in with a signed message from their own wallet, so accounts do not change. Whoever delivers card spawns holds a key that can mint, which is a bigger risk than the keeper. **Legal review comes before any of it.**
+It is a second, separate deployment in `signers/`, with its own database and two keys of its own. These are the service's keys, never a user's, so rule 9 holds. The account service imports nothing from it (a test enforces that) and still cannot sign or send anything.
+
+| Key | Can do | If stolen |
+| :- | :- | :- |
+| Keeper key | Pay gas for `deliver`, which anyone may call anyway. | The thief gets its small ETH balance. Deliveries stop until it is replaced, and buyers can still deliver themselves. |
+| Card spawner key | Call `spawnHeld`, up to `cardAllowance`. | The thief can order up to the remaining allowance of held digis for free. Keep the allowance small and top it up often. The owner can set the card spawner to zero at once. |
+
+| Threat | Answer |
+| :- | :- |
+| Forged or replayed Stripe webhook | Signature checked (HMAC-SHA256 over the exact bytes, 5 minute window). One Stripe session id is one database row, forever. |
+| Paying less than the price | The paid amount and currency must equal our price times the quantity, or the event is ignored and reported. |
+| Double spawn for one payment | One row gets one nonce. Every transaction signed for it shares that nonce, so at most one can be mined. Transactions are stored before broadcast. A new nonce is used only after the old one is seen spent by something else three runs in a row. |
+| Paid but cannot be spawned (sold out, closed) | Checked before checkout. If it still happens, refunded through Stripe with an idempotency key, and retried until Stripe confirms. |
+| Allowance ran out | The order waits and the owner is alerted. Refunded after 24 hours if nobody tops up. |
+| Fee spike drains a key | Hard fee ceiling per key (50 gwei by default). Above it nothing is sent. |
+| Digi sent to a wrong address | The address is the wallet the buyer signed in with, so they control it. It is never typed. |
+| Live payments by accident | A live Stripe key and live events are refused unless `ALLOW_LIVE_PAYMENTS=legal-review-done` is set. **Do not set it before legal review.** |
+| Card dispute after delivery | Recorded and reported. The hold stops a resale during the hold. Nothing can take a digi back: that is a business risk to price in, and a question for the legal review. |
+
+Privacy: Stripe receives the buyer's wallet address (as session metadata) together with their card identity. digi.directory never sees card data. The signer database holds Stripe session ids, payment ids, wallet address, quantity and transaction hashes. `card_orders` in the account database keeps address, quantity and price after an account is deleted, because payment records usually have to be kept. Confirm both with the legal review.
+
+Not tested: a real Stripe account (the tests use a stand-in for Stripe's API and sign webhooks the way Stripe documents), fee bumping of a stuck transaction, a real public chain.
+
+## The spawn page
+
+`/spawn/` is the one page that asks a wallet for a transaction: `spawn(quantity)`, only after the buyer presses the button, with the price shown first. The sign-in pages never do, and a test fails if they start to.
+
+## Still not built
+
+- A built-in wallet for card buyers who have none. Today a card buyer needs a wallet to sign in. Which provider, and whether it needs ERC-6492 sign-in, is open.
+- Real card payments. **Legal review comes first.**

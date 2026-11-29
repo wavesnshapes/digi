@@ -59,9 +59,17 @@
       const seedHex = Number(d.seed).toString(16).padStart(8, '0');
       const stages = el('ul', { className: 'stages' }, Object.entries(d.growth).map(([p, g]) =>
         el('li', {}, [NAMES[p] || p, ': ', el('b', { textContent: g.stage }), ' (' + g.total.toLocaleString('en') + ' tokens)'])));
-      return el('li', {}, [el('div', {}, [el('div', { className: 'name', textContent: 'digi #' + d.token_id }), stages]),
+      // the frozen generator tells us who this digi is from its seed alone, right here in the browser
+      let title = 'digi #' + d.token_id;
+      try { const g = makeDigi(Number(d.seed)); title = g.name + ' #' + d.token_id + ', ' + RARITY[g.rar] + ' ' + g.type; } catch { /* unknown generator: the number will do */ }
+      return el('li', {}, [el('div', {}, [el('div', { className: 'name', textContent: title }), stages]),
         el('a', { className: 'home', href: '/#digi-' + seedHex, textContent: 'See it' })]);
     }));
+    if (new URLSearchParams(location.search).has('paid')) {
+      $('paid').hidden = false;
+      if (!loadDigis.again) { loadDigis.again = 0; }
+      if (loadDigis.again++ < 12) setTimeout(() => loadDigis().catch(() => {}), 10000);
+    }
   }
   async function loadPasses() {
     const { passes } = await api('GET', '/passes');
@@ -91,6 +99,8 @@
   };
   $('approve').addEventListener('click', decide('approve'));
   $('deny').addEventListener('click', decide('deny'));
+  $('del').addEventListener('click', () => { $('delYes').hidden = false; $('delYes').focus(); });
+  $('delYes').addEventListener('click', async () => { try { await api('POST', '/me/delete', { confirm: 'delete my account' }); say('Your account is deleted.'); } catch (e) { say(e.message); } $('delYes').hidden = true; await load(); });
   $('out').addEventListener('click', async () => { try { await api('POST', '/auth/logout', {}); } catch {} await load(); });
 
   load();
