@@ -7,15 +7,21 @@ import {core,world,wallet} from './account-rig.mjs';
 
 // the plugin's fetch, pointed at the service in this process. Every request it makes is kept
 function wire(t){
-  const sent=[], state={down:false};
+  const sent=[], state={down:false,busy:0};
   const fetchFn=async(url,init={})=>{
     sent.push({url,method:init.method,headers:init.headers||{},body:init.body});
     if(state.down)throw new Error('unreachable');
-    return t.app.handle(new Request(url,{method:init.method,headers:Object.assign({'cf-connecting-ip':'10.8.'+(sent.length>>8)+'.'+(sent.length&255)},init.headers),body:init.body}));
+    state.busy++;
+    try{return await t.app.handle(new Request(url,{method:init.method,headers:Object.assign({'cf-connecting-ip':'10.8.'+(sent.length>>8)+'.'+(sent.length&255)},init.headers),body:init.body}))}
+    finally{state.busy--}
   };
+  cur=state;
   return {sent,state,fetchFn};
 }
-const beat=async(r,t,secs=6)=>{t.tick(secs);r.tick(76);await settle();await settle()};
+// waits until the service has answered everything asked of it, however long this machine takes over it
+let cur={busy:0};
+const quiet=async()=>{for(let calm=0,i=0;calm<3&&i<2000;i++){await settle();calm=cur.busy?0:calm+1}};
+const beat=async(r,t,secs=6)=>{t.tick(secs);r.tick(76);await quiet()};
 // Date.now is the plugin's clock: tie it to the service's for the length of a test
 const withClock=async(t,fn)=>{const real=Date.now;Date.now=()=>t.clock.ms;try{await fn()}finally{Date.now=real}};
 const pick=(r,value)=>{r.queue.push(value)};
@@ -37,7 +43,7 @@ test('OpenCode terminal: sign in with a code, the spawned digi floats, it grows 
     r.tick(80);await settle();
     assert.deepEqual(net.sent,[],'it asked the network for something before anyone signed in');
     // /digi, then "Sign in to digi.directory"
-    pick(r,'acct:in');r.run('digi.open','');await settle();await settle();
+    pick(r,'acct:in');r.run('digi.open','');await quiet();
     const shown=r.alerts.find(a=>a.title==='Sign in to digi.directory');
     const code=/([A-Z]{4}-[A-Z]{4})/.exec(shown.message)[1];
     assert.ok(shown.message.includes('https://digi.directory/account/#pair'));
@@ -77,7 +83,7 @@ test('OpenCode terminal: a free digi is never reported, signed in or not',async(
     await beat(r,t,61);
     assert.deepEqual(net.sent,[]);
     // signed in to an account that holds no digi: still the free digi, still nothing reported
-    pick(r,'acct:in');r.run('digi.open','');await settle();await settle();
+    pick(r,'acct:in');r.run('digi.open','');await quiet();
     const code=/([A-Z]{4}-[A-Z]{4})/.exec(r.alerts.pop().message)[1];
     await approve(code);await beat(r,t);
     assert.ok(r.toasts.some(x=>/No spawned digi in this account yet/.test(x.message)));
@@ -93,7 +99,7 @@ test('OpenCode terminal: offline it keeps the last digi, and after a transfer th
   t.node.spawn(12,w.address,31337);
   await withClock(t,async()=>{
     const r=rig({fetchFn:net.fetchFn,saved:{digi:{seed:7,hist:[7]}}});
-    pick(r,'acct:in');r.run('digi.open','');await settle();await settle();
+    pick(r,'acct:in');r.run('digi.open','');await quiet();
     await approve(/([A-Z]{4}-[A-Z]{4})/.exec(r.alerts.pop().message)[1]);await beat(r,t);
     const saved={digi:{...r.store},'digi-account':{...r.stores['digi-account']}};
     r.dispose();
@@ -117,9 +123,9 @@ test('OpenCode terminal: signing out goes back to the free digi and to silence',
   t.node.spawn(12,w.address,31337);
   await withClock(t,async()=>{
     const r=rig({fetchFn:net.fetchFn,saved:{digi:{seed:7,hist:[7]}}});
-    pick(r,'acct:in');r.run('digi.open','');await settle();await settle();
+    pick(r,'acct:in');r.run('digi.open','');await quiet();
     await approve(/([A-Z]{4}-[A-Z]{4})/.exec(r.alerts.pop().message)[1]);await beat(r,t);
-    r.run('digi.open','signout');await settle();await settle();
+    r.run('digi.open','signout');await quiet();
     const n=net.sent.length;
     assert.ok(net.sent[n-1].url.endsWith('/pass/revoke'));
     r.event('session.step.ended',tokens(5000));
