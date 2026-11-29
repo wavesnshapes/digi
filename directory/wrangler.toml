@@ -1,0 +1,26 @@
+# Staging config for the digi.directory service. Nothing here is deployed until Onur says so.
+# Fill in the D1 id, the contract address and the deploy block once they exist.
+# Secrets (set with `wrangler secret put`, never committed): RPC_URL, ADMIN_TOKEN.
+name = "digi-directory-staging"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./web"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "digi-directory-staging"
+database_id = "REPLACE_WITH_D1_ID"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+SITE_DOMAIN = "REPLACE_WITH_STAGING_HOST"
+SITE_ORIGIN = "https://REPLACE_WITH_STAGING_HOST"
+CHAIN_ID = "11155111"
+DIGI_CONTRACT = "0x0000000000000000000000000000000000000000"
+DEPLOY_BLOCK = "0"
