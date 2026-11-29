@@ -1,6 +1,6 @@
 # digi for OpenCode
 
-A digi is a small TV-headed creature. This plugin floats one inside OpenCode, in the desktop app and in the terminal. It is the same generator as the [digi.directory](https://digi.directory) demo, so a seed gives the same digi everywhere.
+A digi is a small screen-headed creature. This plugin floats one inside OpenCode, in the desktop app and in the terminal. It is the same generator as the [digi.directory](https://digi.directory) demo, so a seed gives the same digi everywhere.
 
 ## Install
 

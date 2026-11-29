@@ -1,7 +1,7 @@
 {
   "name": "opencode-digi",
   "version": "0.2.1",
-  "description": "digi: a small TV-headed companion that floats inside OpenCode, in the desktop app and in the terminal",
+  "description": "digi: a small screen-headed companion that floats inside OpenCode, in the desktop app and in the terminal",
   "license": "Apache-2.0",
   "author": "wavesnshapes",
   "homepage": "https://digi.directory",
