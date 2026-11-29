@@ -23,7 +23,8 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable
-      - run: npm ci
+      # forge-std is not published on npm by its authors, so it comes from its git tag, pinned to a commit in the lockfile
+      - run: npm ci --allow-git=all
       - run: forge build --sizes
       - run: forge test
       - run: node script/check-surface.mjs

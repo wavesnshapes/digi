@@ -52,7 +52,7 @@ Needs [Foundry](https://getfoundry.sh) and Node.
 
 ```
 cd contracts
-npm ci
+npm ci        # newer npm refuses git dependencies by default: use `npm ci --allow-git=all` (forge-std comes from its git tag)
 forge build
 forge test
 node script/check-surface.mjs
