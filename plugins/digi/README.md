@@ -48,12 +48,18 @@ Change them in the `/digi` pane, under **Settings**. The same settings are also 
 | `/digi move` | Make it cast a move |
 | `/digi new` | Swap to a new random digi |
 | `/digi unlocks` | What a spawned digi adds over a free one |
+| `/digi signin` | Sign in to digi.directory with a code, to float a spawned digi you own |
+| `/digi use 12` | With several spawned digis, float token 12 here |
+| `/digi sync` | Ask digi.directory for your digis now |
+| `/digi signout` | Sign out. The free digi comes back and the plugin goes silent |
 | `/digi float` or `/digi widget` | Switch views without opening the settings |
 | `/digi hide` or `/digi show` | Put it away or bring it back |
 
 ## What it reads and sends
 
-The plugin runs on your computer inside Claude Code. When Claude writes a line for it, the request goes to Claude on your own plan and counts toward your usage. That request holds the digi's own description and, if session comments are on, a few facts about your session: how many turns and tool calls there were, how many failed, which tools were used most, and the last message you typed, cut to 160 characters with long key-like strings removed. It saves your digi and settings in the plugin's own store. It reads no files and makes no network requests of its own.
+The plugin runs on your computer inside Claude Code. When Claude writes a line for it, the request goes to Claude on your own plan and counts toward your usage. That request holds the digi's own description and, if session comments are on, a few facts about your session: how many turns and tool calls there were, how many failed, which tools were used most, and the last message you typed, cut to 160 characters with long key-like strings removed. It saves your digi and settings in the plugin's own store. It reads no files, and with nobody signed in it makes no network requests of its own.
+
+Signed in to digi.directory (`/digi signin`, or the button in the pane), it talks to digi.directory and nowhere else. It sends the code you approve, a pass it got in return, the token id of the digi that floats, and how many tokens your session used while it floated (input plus output), as a number about once a minute. That number is what grows a spawned digi to AGI and ASI. It never sends prompts, replies, file names or anything else from your session, and it never asks for a wallet, a signature or a key: your wallet stays on digi.directory. The pass is saved in the plugin's own store and `/digi signout` removes it.
 
 ## Where it works
 

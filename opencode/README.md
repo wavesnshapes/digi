@@ -51,6 +51,9 @@ The digi is drawn with character cells, so it is chunkier and has no glow. Dragg
 | `/digi move` | Make it cast a move |
 | `/digi new` | Swap to a new random digi |
 | `/digi unlocks` | What a spawned digi adds over a free one |
+| `/digi signin` | Sign in to digi.directory with a code, to float a spawned digi you own |
+| `/digi sync` | Ask digi.directory for your digis now |
+| `/digi signout` | Sign out. The free digi comes back and the plugin goes silent |
 | `/digi small` or `/digi large` | Change its size |
 | `/digi hide` or `/digi show` | Put it away or bring it back |
 
@@ -62,7 +65,9 @@ Everything runs inside your OpenCode. With the model writing its lines, a short 
 
 In the desktop app, with "Let it read my open chat" on, that request also holds the last few messages of the chat you have open: what you typed and what the AI answered, each cut to a couple of hundred characters, with long codes such as keys blanked out, plus how many tools a reply used and how many failed. Tool output and file contents are not included. It goes to the same model your chat already goes to, and nothing is stored. With the setting off, which is the default, the digi knows nothing about your chat.
 
-The plugin makes no network requests of its own and saves only your digi, history and settings.
+With nobody signed in the plugin makes no network requests of its own and saves only your digi, history and settings.
+
+Signed in to digi.directory (the generator has a "digi.directory" entry, and the terminal has `/digi signin`), it talks to digi.directory and nowhere else. It sends the code you approve, a pass it got in return, the token id of the digi that floats, and how many tokens your sessions used while it floated, as a number about once a minute. That number is what grows a spawned digi to AGI and ASI. It never sends prompts, replies, file names or anything else from your chats, and it never asks for a wallet, a signature or a key: your wallet stays on digi.directory. The pass is saved in the plugin's own storage and `/digi signout` removes it.
 
 ## Where it works
 

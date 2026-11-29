@@ -84,7 +84,7 @@ test('every platform ships the core as it is in src',()=>{
   has('opencode/tui.ts',CORE);
   has('src/app.html',CORE);
   // OpenCode Desktop carries the app page's script, with its own text swapped in places, so the generator is checked there
-  has('opencode/gui-experimental.cjs',['data.js','make.js','free.js','stages.js','who.js','glitch.js']);
+  has('opencode/gui-experimental.cjs',['data.js','make.js','free.js','stages.js','who.js','account.js','glitch.js']);
 });
 
 test('the built plugin gives the same digis as src',()=>{

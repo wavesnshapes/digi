@@ -9,7 +9,8 @@ const EXPORT='\nreturn {GEN_VERSION,FREE_VERSION,FREE,FRAMES,TEND,STAGES,STAGE,m
 
 test('the page carries the core files as they are',()=>{
   const js=web('digi.js');
-  for(const f of CORE.concat(['odds.js','paint.js']))assert.ok(js.includes(src(f)),'directory/web/digi.js does not hold src/'+f+'. Run node build.mjs');
+  // account.js is the companions' way to digi.directory. The site itself has no use for it
+  for(const f of CORE.filter(f=>f!=='account.js').concat(['odds.js','paint.js']))assert.ok(js.includes(src(f)),'directory/web/digi.js does not hold src/'+f+'. Run node build.mjs');
   for(const f of ['fx.js','att.js'])assert.ok(web('demo.js').includes(src(f)),'directory/web/demo.js does not hold src/'+f);
 });
 

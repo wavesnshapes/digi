@@ -1,6 +1,6 @@
 {
   "name": "opencode-digi",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "digi: a small screen-headed companion that floats inside OpenCode, in the desktop app and in the terminal",
   "license": "Apache-2.0",
   "author": "wavesnshapes",
@@ -31,7 +31,7 @@
   ],
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test/golden.test.mjs test/companions.test.mjs test/demo.test.mjs",
+    "test": "node --test test/golden.test.mjs test/companions.test.mjs test/demo.test.mjs test/account.test.mjs test/owned.test.mjs",
     "e2e": "node test/app.e2e.mjs && node test/demo.e2e.mjs"
   }
 }

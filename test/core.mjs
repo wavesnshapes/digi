@@ -1,11 +1,11 @@
 // Loads the core the way every platform gets it: the source files joined as plain script text.
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-export const CORE=['data.js','make.js','free.js','stages.js','who.js','glitch.js','prompt.js'];
+export const CORE=['data.js','make.js','free.js','stages.js','who.js','account.js','glitch.js','prompt.js'];
 export const src=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 export const repo=n=>readFileSync(new URL('../'+n,import.meta.url),'utf8');
 export function load(text=CORE.map(src).join('\n')){
-  return new Function(text+'\nreturn {GEN_VERSION,FREE_VERSION,FREE,FRAMES,TEND,STAGES,STAGE,makeDigi,makeFreeDigi,buildPrompt,stageBank,stageOf,phrase,mulberry32,smallGlitch,glitchFace,glitchRow,ATT,digiFrom,bankOf,kindOf,UNLOCKS,unlocksText}')();
+  return new Function(text+'\nreturn {GEN_VERSION,FREE_VERSION,FREE,FRAMES,TEND,STAGES,STAGE,makeDigi,makeFreeDigi,buildPrompt,stageBank,stageOf,phrase,mulberry32,smallGlitch,glitchFace,glitchRow,ATT,digiFrom,bankOf,kindOf,UNLOCKS,unlocksText,makeAccount,cleanOwned,directoryBase,DIRECTORY,PLATFORM_NAMES,castChance,litRow}')();
 }
 // everything a digi is, in one fixed text form: the grid as rows of cell ids, then every other field as it comes
 export const canon=d=>JSON.stringify(Object.assign({},d,{G:d.G.map(r=>Array.from(r).join(','))}));

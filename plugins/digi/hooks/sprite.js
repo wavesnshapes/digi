@@ -418,12 +418,31 @@ const stageOf=s=>STAGE[s]?s:"AI";
 // what a digi says with no model: the stage's phrases, then its own
 const stageBank=(d,stage)=>STAGE[d.free?"AI":stageOf(stage)].w.concat(d.bank);
 
-// Who a companion shows. With nobody signed in to digi.directory, every seed goes through the free generator and the
-// digi is at the AI stage. Platforms never call a generator themselves: they ask here, so the rule lives in one place.
-function digiFrom(seed){
+// Who a companion shows. This is the wall between free and owned. With nobody signed in to digi.directory, every seed
+// goes through the free generator and the digi is at the AI stage. Only a digi that digi.directory says the owner
+// holds goes through makeDigi, with the stage digi.directory gave it. Platforms never call a generator themselves:
+// they ask here, so the rule lives in one place.
+// owned: {token_id, seed, stage} as the account layer holds it, or nothing for the free digi of seed.
+function digiFrom(seed,owned){
+  if(owned){
+    const d=makeDigi(owned.seed>>>0);
+    d.token=String(owned.token_id);d.owned=true;d.stage=stageOf(owned.stage);
+    return d;
+  }
   const d=makeFreeDigi(seed>>>0);
   d.stage="AI";
   return d;
+}
+// What a stage changes besides the voice. Cosmetic only.
+// AGI and ASI cast a move on a click more often than AI does.
+const castChance=d=>d.stage==="AI"?.22:.36;
+// ASI: every few seconds a bright line moves down the screen of its head. Inside the screen and nowhere else.
+// sg is the small glitch of this frame, which wins when it lights a row of its own.
+function litRow(d,t,sg){
+  if(sg&&sg.row>=0)return sg.row;
+  if(d.stage!=="ASI")return -1;
+  const ph=(t%7)/1.4;
+  return ph<1?d.scr.y0+Math.floor(ph*(d.scr.y1-d.scr.y0+1)):-1;
 }
 // what it says with no model: its stage's phrases, then its own
 const bankOf=d=>stageBank(d,d.stage);
@@ -443,6 +462,196 @@ const UNLOCKS={
   where:"Spawning is not open yet. Watch digi.directory."
 };
 const unlocksText=()=>[UNLOCKS.free,""].concat(UNLOCKS.lines.map(l=>"- "+l),["",UNLOCKS.where]).join("\n");
+
+// The account layer: everything a companion does with digi.directory, for every platform. A platform hands it a way
+// to send a request, a place to keep a small piece of text and a clock, and calls beat() now and then.
+//
+// The rules it holds to, in one place:
+// - With nobody signed in and no pairing under way, it sends nothing. send() is only ever reached through call(),
+//   and call() refuses unless there is a pass or a pairing the owner started.
+// - It talks to digi.directory's platform routes and nowhere else.
+// - It sends the pairing's platform name, the pass, a digi's token id and token counts. Nothing else exists to send:
+//   no chat text, prompt or file name ever reaches this file.
+// - It never sees a wallet, a signature or a key. Signing in happens on digi.directory, in the owner's browser.
+// - A free digi has no token id, so nothing it does can be counted: count() drops anything with no owned digi active.
+const DIRECTORY = "https://digi.directory";
+const PLATFORM_NAMES = {"claude-desktop":"Claude desktop app","claude-code":"Claude Code","opencode-desktop":"OpenCode Desktop","opencode-terminal":"OpenCode terminal"};
+// a staging or local service can be named by the owner. Anything else falls back to digi.directory
+const directoryBase = u => { u = String(u || "").replace(/\/+$/, ""); return /^https:\/\/[a-z0-9.-]+(:\d+)?$/.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(u) ? u : DIRECTORY };
+// what digi.directory says about one digi, checked before anything is drawn from it
+function cleanOwned(x) {
+  if (!x || typeof x !== "object") return null;
+  const id = String(x.token_id), seed = Number(x.seed), gv = Number(x.generator_version), total = Number(x.total);
+  if (!/^\d{1,78}$/.test(id) || !/^\d{1,10}$/.test(String(x.seed)) || !(seed >= 0 && seed <= 4294967295) || !Number.isInteger(gv)) return null;
+  return {token_id: id, seed: seed >>> 0, generator_version: gv, stage: stageOf(x.stage), total: total >= 0 ? Math.floor(total) : 0};
+}
+
+// host: { platform, base?, send(method, url, headers, body) -> Promise<{status, text}>, load() -> text or a promise of it,
+//         save(text), now() -> ms, changed?() }
+function makeAccount(host) {
+  const base = directoryBase(host.base), api = base + "/api/v1/platform/";
+  const fresh = () => ({v: 1, at: 0, pass: null, digis: [], settings: null, active: null, syncedAt: 0, stale: false});
+  let S = fresh(), loaded = false;
+  // kept in memory only: a pairing under way, counts not yet reported, and the report being sent
+  let pairing = null, tally = {}, sending = null, offline = false, note = "", lastReport = 0, quietUntil = 0, earlyBy = 300000 + Math.random() * 600000;
+  let chain = Promise.resolve();
+  // one request at a time: a renewal changes both codes, so two at once would cut the pass off
+  const lock = fn => { const p = chain.then(fn, fn); chain = p.catch(() => {}); return p };
+  const changed = () => { try { host.changed && host.changed() } catch (e) {} };
+
+  async function reload() {
+    let t = ""; try { t = await host.load() } catch (e) {}
+    let o = null; try { o = t ? JSON.parse(t) : null } catch (e) {}
+    if (o && o.v === 1 && (!loaded || (o.at || 0) > S.at)) {
+      const p = o.pass && typeof o.pass.a === "string" && typeof o.pass.r === "string" ? {a: o.pass.a, r: o.pass.r, exp: +o.pass.exp || 0, rexp: +o.pass.rexp || 0} : null;
+      S = {v: 1, at: +o.at || 0, pass: p, digis: p && Array.isArray(o.digis) ? o.digis.map(cleanOwned).filter(Boolean) : [], settings: p && o.settings && typeof o.settings === "object" ? o.settings : null,
+        active: p && o.active != null ? String(o.active) : null, syncedAt: +o.syncedAt || 0, stale: !!o.stale};
+    } else if (!o && loaded && S.pass) { /* the saved copy went away under us: keep what is in memory */ }
+    loaded = true;
+  }
+  function keep() { S.at = Math.max(host.now(), S.at + 1); try { host.save(JSON.stringify(S)) } catch (e) {} }
+  function forget(why) { S = fresh(); S.at = host.now(); tally = {}; sending = null; pairing = null; offline = false; note = why || ""; try { host.save(JSON.stringify(S)) } catch (e) {} changed() }
+
+  // the only way out. Returns {status, json} or {status: 0} when digi.directory could not be reached
+  async function call(method, path, body, bearer) {
+    if (!S.pass && !pairing) return {status: 0, json: null, refused: true};
+    const headers = {};
+    if (body !== undefined) headers["content-type"] = "application/json";
+    if (bearer) headers.authorization = "Bearer " + bearer;
+    try {
+      const r = await host.send(method, api + path, headers, body === undefined ? undefined : JSON.stringify(body));
+      let json = null; try { json = r.text ? JSON.parse(r.text) : null } catch (e) {}
+      const status = +r.status || 0;
+      if (status >= 500 || status === 0) { offline = true; return {status: 0, json: null} }
+      offline = false;
+      return {status, json, code: json && json.error && json.error.code};
+    } catch (e) { offline = true; return {status: 0, json: null} }
+  }
+  const takePass = p => { if (!p || typeof p.access_token !== "string" || typeof p.refresh_token !== "string") return false;
+    const now = host.now(); S.pass = {a: p.access_token, r: p.refresh_token, exp: now + (+p.expires_in || 3600) * 1000, rexp: now + (+p.refresh_expires_in || 2592000) * 1000}; keep(); return true };
+
+  // renews the pass. The new pair is saved before it is used. Returns true when there is a pass to use
+  async function renew(margin) {
+    await reload();                                   // another window of the same platform may have renewed it already
+    if (!S.pass) return false;
+    if (S.pass.exp - host.now() > margin) return true;
+    const r = await call("POST", "pass/refresh", {refresh_token: S.pass.r});
+    if (r.status === 200 && r.json && takePass(r.json.pass)) return true;
+    if (r.status === 401) { forget("digi.directory signed this platform out. Pair again to get your digi back."); return false }
+    return false;                                     // unreachable or busy: keep the pass and the cached digi
+  }
+  // a call with the pass, renewed first when it is close to running out and once more if the server says it ran out
+  async function authed(method, path, body) {
+    if (!S.pass) return {status: 0, json: null, refused: true};
+    if (S.pass.exp - host.now() < earlyBy) await renew(earlyBy);
+    if (!S.pass) return {status: 401, json: null};
+    let r = await call(method, path, body, S.pass.a);
+    if (r.status === 401 && r.code === "pass_expired") { S.pass.exp = 0; keep(); if (await renew(60000)) r = await call(method, path, body, S.pass.a) }
+    if (r.status === 401 && S.pass) forget("digi.directory signed this platform out. Pair again to get your digi back.");
+    if (r.status === 429) quietUntil = host.now() + 60000;
+    return r;
+  }
+
+  function takeDigis(j) {
+    if (!j || !Array.isArray(j.digis)) return;
+    S.digis = j.digis.map(cleanOwned).filter(Boolean);
+    S.stale = !!j.stale;
+    if (j.settings && typeof j.settings === "object") S.settings = j.settings;
+    // a digi that was sold is simply missing: it goes, and so does anything counted for it
+    if (!S.digis.some(d => d.token_id === S.active)) { const first = S.digis.find(d => d.generator_version === GEN_VERSION); S.active = first ? first.token_id : null }
+    for (const id in tally) if (!S.digis.some(d => d.token_id === id)) delete tally[id];
+    S.syncedAt = host.now(); keep(); changed();
+  }
+  const sync = () => lock(async () => {
+    await reload();
+    if (!S.pass) return "signed_out";
+    const r = await authed("GET", "digis");
+    if (r.status === 200) { takeDigis(r.json); return "ok" }
+    return S.pass ? "offline" : "signed_out";
+  });
+
+  // sends what was counted for one digi. The same report id goes out again until it is answered, so a retry is never counted twice
+  const flush = () => lock(async () => {
+    if (!S.pass || host.now() < quietUntil) return;
+    if (!sending) {
+      const id = Object.keys(tally).find(k => tally[k] > 0); if (!id) return;
+      sending = {report_id: "r" + host.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12), token_id: id, tokens: Math.min(1000000000, Math.floor(tally[id]))};
+      delete tally[id];
+    }
+    lastReport = host.now();
+    const r = await authed("POST", "activity", sending);
+    if (r.status === 0) return;                       // unreachable: the same report waits for the next beat
+    const sent = sending; sending = null;
+    if (r.status === 200 && r.json) {
+      const d = S.digis.find(x => x.token_id === sent.token_id);
+      if (d) { const was = d.stage; d.stage = stageOf(r.json.stage); if (r.json.total >= 0) d.total = Math.floor(+r.json.total); if (r.json.settings) S.settings = r.json.settings; keep(); if (was !== d.stage) note = "grew:" + d.stage; changed() }
+    } else if (r.status === 403 && S.pass) {            // not_your_digi: it left the account
+      const g = await authed("GET", "digis"); if (g.status === 200) takeDigis(g.json);
+    }
+  });
+
+  return {
+    base,
+    // read the saved state. Sends nothing
+    async init() { await reload(); return this.view() },
+    signedIn: () => !!S.pass,
+    // the digi to show, as digi.directory gave it, or null for the free digi
+    owned() { if (!S.pass) return null; const d = S.digis.find(x => x.token_id === S.active); return d && d.generator_version === GEN_VERSION ? d : null },
+    view() {
+      return {signedIn: !!S.pass, offline, stale: S.stale, digis: S.digis.slice(), active: S.active, settings: S.settings, syncedAt: S.syncedAt, note,
+        pairing: pairing ? {user_code: pairing.user_code, uri: pairing.uri, until: pairing.until} : null};
+    },
+    takeNote() { const n = note; note = ""; return n },
+    // the owner chose to sign in: this is the first request a companion ever makes
+    pairStart: () => lock(async () => {
+      if (S.pass) return {ok: false, why: "signed_in"};
+      pairing = {device: "", user_code: "", uri: "", until: host.now() + 600000, interval: 5000, next: 0};
+      const r = await call("POST", "pair/start", {platform: host.platform, install_name: PLATFORM_NAMES[host.platform] || "digi"});
+      const j = r.json;
+      if (r.status !== 200 || !j || typeof j.device_code !== "string" || typeof j.user_code !== "string") { pairing = null; changed(); return {ok: false, why: r.status === 0 ? "offline" : r.status === 429 ? "busy" : "refused"} }
+      const uri = typeof j.verification_uri === "string" && j.verification_uri.startsWith(base + "/") ? j.verification_uri : base + "/account/#pair";
+      pairing = {device: j.device_code, user_code: j.user_code.slice(0, 16), uri, until: host.now() + (+j.expires_in || 600) * 1000, interval: Math.max(2, +j.interval || 5) * 1000, next: host.now() + Math.max(2, +j.interval || 5) * 1000};
+      changed();
+      return {ok: true, user_code: pairing.user_code, uri};
+    }),
+    pairCancel() { pairing = null; changed() },
+    // one look at whether the owner approved. "pending", "approved", "denied", "expired", "offline" or "idle"
+    pairPoll: () => lock(async () => {
+      if (!pairing || !pairing.device) return "idle";
+      if (host.now() > pairing.until) { pairing = null; changed(); return "expired" }
+      pairing.next = host.now() + pairing.interval;
+      const r = await call("POST", "pair/poll", {device_code: pairing.device});
+      if (!pairing) return "idle";
+      if (r.status === 200 && r.json && r.json.status === "approved" && takePass(r.json.pass)) {
+        pairing = null; note = ""; changed();
+        const g = await authed("GET", "digis"); if (g.status === 200) takeDigis(g.json);
+        return "approved";
+      }
+      if (r.status === 403) { pairing = null; changed(); return "denied" }
+      if (r.status === 410 || r.status === 404) { pairing = null; changed(); return "expired" }
+      if (r.status === 429) pairing.next = host.now() + pairing.interval * 2;
+      return r.status === 0 ? "offline" : "pending";
+    }),
+    sync,
+    // pick which of the owner's digis this platform shows
+    choose(tokenId) { tokenId = String(tokenId); if (!S.pass || !S.digis.some(d => d.token_id === tokenId && d.generator_version === GEN_VERSION)) return false; S.active = tokenId; keep(); changed(); return true },
+    // tokens used while the active digi was on screen. With a free digi on screen this does nothing at all
+    count(tokens) { const d = this.owned(); tokens = Math.floor(+tokens); if (!d || !(tokens > 0)) return false; tally[d.token_id] = Math.min(1000000000, (tally[d.token_id] || 0) + tokens); return true },
+    pending: () => Object.values(tally).reduce((a, b) => a + b, 0) + (sending ? sending.tokens : 0),
+    // call every few seconds. It polls a pairing, reports about once a minute and looks at ownership every ten minutes
+    async beat() {
+      const now = host.now();
+      if (pairing) { if (pairing.device && now >= pairing.next) return this.pairPoll(); return "pairing" }
+      if (!S.pass) return "free";
+      if ((sending || Object.keys(tally).length) && now - lastReport >= 60000) await flush();
+      if (S.pass && now - S.syncedAt >= 600000 && now >= quietUntil) { quietUntil = now + 30000; await sync() }
+      return S.pass ? "signed_in" : "free";
+    },
+    flush,
+    // signs this platform out: tells digi.directory if it can, then forgets everything it held
+    signOut: () => lock(async () => { if (S.pass) await call("POST", "pass/revoke", undefined, S.pass.a); forget(""); return true }),
+  };
+}
 
 // Small glitches for Rare and Epic digis, always inside the screen of the head and nowhere else: now and then one
 // character of the face flickers, and on an Epic one row of the screen lights up for a moment. Glitched digis keep
@@ -710,8 +919,10 @@ const hexOf=(r,g,b)=>"#"+hex2(r)+hex2(g)+hex2(b);
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wideCh=ch=>{const c=ch.codePointAt(0);return c>=0x1100&&(c<=0x115f||(c>=0x2e80&&c<=0xa4cf)||(c>=0xac00&&c<=0xd7a3)||(c>=0xf900&&c<=0xfaff)||(c>=0xfe30&&c<=0xfe4f)||(c>=0xff00&&c<=0xff60)||(c>=0xffe0&&c<=0xffe6))};
 let cache=null;
-function digiFor(seed){
-  if(!cache||cache.seed!==seed){const d=digiFrom(seed>>>0);d.plays=buildPlays(d);cache={seed,d}}
+// owned: {token_id, seed, stage} for a spawned digi the hooks module was given by digi.directory, or nothing
+function digiFor(seed,owned){
+  const key=owned?"o"+owned.token_id+":"+owned.seed+":"+owned.stage:"f"+seed;
+  if(!cache||cache.key!==key){const d=digiFrom(seed>>>0,owned||null);d.plays=buildPlays(d);cache={key,d}}
   return cache.d;
 }
 function freshState(props){
@@ -730,7 +941,7 @@ function compose(d,m,still){
   else if(m.drag&&m.drag.moved)face=Object.assign({},d.face,{eyes:["O","O"],mouth:"o"});
   else if(!still&&m.t<m.blinkEnd)face=Object.assign({},d.face,{eyes:["-","-"]});
   if(d.rar===4&&!still&&Math.random()<.2){const g="#?%&"[Math.floor(Math.random()*4)];face=Object.assign({},face,Math.random()<.5?{mouth:g}:{eyes:[g,face.eyes[1]]})}
-  const sg=still?null:smallGlitch(d,t);face=glitchFace(face,sg);
+  const sg=still?null:smallGlitch(d,t), lit=still?-1:litRow(d,t,sg);face=glitchFace(face,sg);
   let shift=null;
   if(d.rar===4&&!still&&Math.random()<.15){shift={};const y=3+Math.floor(Math.random()*17),s=Math.random()<.5?-1:1;for(let i=0;i<3;i++)shift[y+i]=s}
   const pulse=still?.3:Math.max(k,(Math.sin(t*4)+1)/4);
@@ -751,7 +962,7 @@ function compose(d,m,still){
       const c=d.rgb[y][x];let r=c[0],g=c[1],b=c[2];
       if(id===7||(id===3&&d.rar>=3)||(id===6&&d.rar>=2)){const q=pulse*(id===7?1:.55);r+=(255-r)*q;g+=(255-g)*q;b+=(255-b)*q}
       else if(id===11&&!still){r=255;g=110+Math.random()*130;b=30}
-      else if(id===10&&sg&&y===sg.row){const q=glitchRow(d,c);r=q[0];g=q[1];b=q[2]}
+      else if(id===10&&y===lit){const q=glitchRow(d,c);r=q[0];g=q[1];b=q[2]}
       const xx=x+rs;if(xx<0||xx>=BW)continue;
       const i=(y*BW+xx)*4;buf[i]=r;buf[i+1]=g;buf[i+2]=b;buf[i+3]=1;
     }
@@ -881,7 +1092,7 @@ export default function DigiSprite(props,surface){
     if(!preview){
       surface.every(TICK,()=>{
         const s=surface.state;if(!s)return;
-        const m=s.m, d=digiFor(m.seed>>>0), live=lively(m);
+        const m=s.m, d=digiFor(m.seed>>>0,m.owned), live=lively(m);
         advance(m,d,TICK/1000,surface);
         m.idle=(m.idle+1)%4;
         if(surface.isMotionReduced&&!m.speech&&!m.drag)return;
@@ -936,7 +1147,8 @@ export default function DigiSprite(props,surface){
   m.seed=(Number(p.seed)||0)>>>0;m.big=big;m.think=!!p.think;
   // a fight runs on this clock, so it always ends even if the hooks module goes quiet
   if(p.fight&&p.fight.id&&p.fight.id!==m.fightId){m.fightId=p.fight.id;m.angryUntil=p.fight.secs>0?m.t+p.fight.secs:-1;m.angry=m.t<m.angryUntil}
-  const d=digiFor(m.seed);
+  m.owned=!preview&&p.owned&&typeof p.owned==="object"?p.owned:null;
+  const d=digiFor(m.seed,m.owned);
   const pk=(+p.rx||0)+","+(+p.by||0);
   if(pk!==m.posKey&&!m.drag){m.posKey=pk;m.rx=Math.max(0,+p.rx||0);m.by=Math.max(0,+p.by||0)}
   if(p.say&&p.say.id&&p.say.id!==m.sayId){m.sayId=p.say.id;m.speech={text:String(p.say.text||"").slice(0,160),loud:!!p.say.loud,t0:m.t,done:false}}
