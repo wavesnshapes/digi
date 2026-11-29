@@ -9,7 +9,7 @@ writeFileSync(new URL('register.js',out),head+[s('data.js'),s('make.js'),s('free
 // the OpenCode plugin: a terminal UI part that draws the digi, and a server part that only gives the package an id
 const oc=new URL('./opencode/',import.meta.url);mkdirSync(oc,{recursive:true});
 const ochead='// digi for OpenCode: generated from src/ by build.mjs. Edit the sources, not this file.\n// @ts-nocheck\nimport { Plugin } from "@opencode/plugin/tui"\nimport { BoxRenderable, RGBA } from "@opentui/core"\n';
-writeFileSync(new URL('tui.ts',oc),ochead+[s('data.js'),s('make.js'),s('free.js'),s('stages.js'),s('glitch.js'),s('plays.js'),s('sprite-glue.js'),s('fx.js'),s('att.js'),s('prompt.js'),s('oc-main.js')].join('\n'));
+writeFileSync(new URL('tui.ts',oc),ochead+[s('data.js'),s('make.js'),s('free.js'),s('stages.js'),s('glitch.js'),s('odds.js'),s('plays.js'),s('sprite-glue.js'),s('fx.js'),s('att.js'),s('prompt.js'),s('oc-main.js')].join('\n'));
 writeFileSync(new URL('index.ts',oc),'// digi for OpenCode: the server part. The digi itself is the terminal UI part in tui.ts.\nimport { Plugin } from "@opencode/plugin"\n\nexport default Plugin.define({ id: "wavesnshapes.digi", setup() {} })\n');
 console.log('built');
 
@@ -18,7 +18,8 @@ console.log('built');
 {
   const page=s('app.html');
   // the app page carries its own copy of the core. It has to be the same text, or the same seed stops giving the same digi
-  for(const f of CORE)if(!page.includes(s(f).trim()))throw new Error('app.html: its copy of src/'+f+' is out of date. Paste the file in again');
+  // odds.js and paint.js start with a one-line note the app page does not carry
+  for(const f of CORE.concat(['odds.js','paint.js']))if(!page.includes((CORE.includes(f)?s(f):s(f).replace(/^.*\n/,'')).trim()))throw new Error('app.html: its copy of src/'+f+' is out of date. Paste the file in again');
   const cut=(a,b)=>{const i=page.indexOf(a),j=page.indexOf(b,i+a.length);if(i<0||j<0)throw new Error('app.html: missing '+a);return page.slice(i+a.length,j)};
   const rep=(t,from,to,n)=>{const parts=t.split(from);if(parts.length-1!==(n||1))throw new Error('app.html: expected '+(n||1)+' of '+JSON.stringify(from.slice(0,60))+', found '+(parts.length-1));return parts.join(to)};
   let css=cut('<style>','</style>'), html=cut('<body>','<script>'), js=cut('<script>\n','</script></body>'.replace('</body>',''));
@@ -86,4 +87,27 @@ console.log('built');
   const gui=s('oc-gui.js').replace('/*@FONT@*/""',()=>q(font)).replace('/*@CSS@*/""',()=>q(css)).replace('/*@HTML@*/""',()=>q(html.trim())).replace('/*@APP@*/',()=>js);
   writeFileSync(new URL('gui-experimental.cjs',oc),'// digi for OpenCode Desktop: generated from src/app.html and src/oc-gui.js by build.mjs. Edit the sources, not this file.\n'+gui);
   console.log('built the OpenCode Desktop part');
+}
+
+// digi.directory: the public page (src/demo.html). The core and the drawing are put in from src/, so the page cannot
+// drift from the companions. It is written as separate files, with nothing inline, because the service sends its
+// pages with a policy that refuses inline script and style. Everything it loads comes from its own folder.
+{
+  const page=s('demo.html'), web=new URL('./directory/web/',import.meta.url);
+  const part=(a,b)=>{const i=page.indexOf(a),j=page.indexOf(b,i+a.length);if(i<0||j<0||page.indexOf(a,i+1)>=0)throw new Error('demo.html: expected one '+a);return [i,j+b.length,page.slice(i+a.length,j)]};
+  const [c0,c1,css]=part('<style>\n','</style>'), [j0,j1,js]=part('<script>\n','</script>');
+  if(!js.includes('/*@EFFECTS@*/'))throw new Error('demo.html: missing the place for the effects');
+  if(/\son[a-z]+=|\sstyle=/.test(page.slice(0,c0)+page.slice(c1,j0)))throw new Error('demo.html: no inline handlers or styles, the page policy refuses them');
+  const note='generated from src/ by build.mjs. Edit the sources, not this file.';
+  const html=page.slice(0,c0)+'<link rel="stylesheet" href="demo.css">'+page.slice(c1,j0)+'<script src="digi.js"></script>\n<script src="demo.js"></script>'+page.slice(j1);
+  writeFileSync(new URL('index.html',web),html.replace('<!DOCTYPE html>\n','<!DOCTYPE html>\n<!-- digi.directory: '+note+' -->\n'));
+  writeFileSync(new URL('demo.css',web),'/* digi.directory: '+note+' */\n'+css);
+  // digi.js: what a digi is and how one is drawn. The signed-in pages use the same file
+  writeFileSync(new URL('digi.js',web),'// digi.directory, the core: '+note+'\n"use strict";\n'+CORE.concat(['odds.js','paint.js']).map(s).join('\n'));
+  writeFileSync(new URL('demo.js',web),'// digi.directory, the public page: '+note+'\n'+js.replace('/*@EFFECTS@*/',()=>[s('fx.js'),s('att.js')].join('\n')));
+  // the font: the same subset the companion app carries, as a file
+  const m=/@font-face\{[^}]*base64,([A-Za-z0-9+\/=]+)\)[^}]*\}/.exec(s('app.html'));if(!m)throw new Error('app.html: missing the font');
+  mkdirSync(new URL('fonts/',web),{recursive:true});
+  writeFileSync(new URL('fonts/DotGothic16-digi.woff2',web),Buffer.from(m[1],'base64'));
+  console.log('built the digi.directory page');
 }

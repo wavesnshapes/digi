@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!-- digi.directory: generated from src/ by build.mjs. Edit the sources, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>digi.directory</title>
+<meta name="description" content="Digis are screen-headed entities you spawn on Ethereum and bring into the tools you work in. Generate one here. An early demo.">
+<meta property="og:title" content="digi.directory">
+<meta property="og:description" content="Digis are screen-headed entities you spawn on Ethereum and bring into the tools you work in.">
+<meta name="theme-color" content="#150a45">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='3' width='14' height='11' fill='%23c3c7cb'/%3E%3Crect x='3' y='5' width='10' height='7' fill='%23150a45'/%3E%3Crect x='5' y='7' width='2' height='2' fill='%238fe9ff'/%3E%3Crect x='9' y='7' width='2' height='2' fill='%238fe9ff'/%3E%3Crect x='7' y='1' width='2' height='2' fill='%23c3c7cb'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/DotGothic16-digi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<main>
+  <section class="win" aria-labelledby="title">
+    <header class="bar">
+      <h1 id="title">digi.directory - D E M O</h1>
+      <span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+    </header>
+
+    <div class="tools" role="group" aria-label="Controls">
+      <button type="button" class="btn" id="gen">Generate another digi</button>
+      <button type="button" class="btn" id="talk">Make it talk</button>
+      <label class="chk"><input type="checkbox" id="link"> Simulate a linked model</label>
+      <fieldset class="tier">
+        <legend>Show me a</legend>
+        <label class="chk"><input type="radio" name="tier" id="tierS" value="spawned" checked> spawned digi</label>
+        <label class="chk"><input type="radio" name="tier" id="tierF" value="free"> free digi</label>
+      </fieldset>
+      <button type="button" class="btn" id="conceptbtn">Concept</button>
+      <span class="mintwrap" id="mintwrap">
+        <button type="button" class="btn mint" id="mint" aria-disabled="true" aria-describedby="minttip">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 1.5 17.4 5.75v8.5L10 18.5 2.6 14.25v-8.5zM10 10l7.4-4.25M10 10 2.6 5.75M10 10v8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          Spawn
+        </button>
+        <span class="tip" id="minttip" role="tooltip">Coming soon</span>
+      </span>
+      <a class="btn" id="signin" href="account/">Sign in</a>
+    </div>
+
+    <div class="bezel">
+      <div class="readout" id="readout">
+        <div class="live">
+          <div class="top"><span id="token"></span><span id="rate" class="rate"></span></div>
+          <div class="stage">
+            <canvas id="cv" width="640" height="640" role="img" aria-label="Digi sprite"></canvas>
+          </div>
+          <div class="body">
+            <div class="read">
+              <p class="name" id="name"></p>
+              <p class="kind" id="kind"></p>
+              <h2 class="h">Tendencies</h2>
+              <ul class="chips" id="tend"></ul>
+              <dl class="stats" id="stats"></dl>
+            </div>
+            <div class="read">
+              <h2 class="h">Moves. Select one to play it</h2>
+              <ul class="moves" id="moves"></ul>
+              <div id="adv"></div>
+              <h2 class="h">Looks and the stats they boost</h2>
+              <ul class="chips" id="traits"></ul>
+              <h2 class="h" id="rareh">How rare its looks are</h2>
+              <ul class="chips" id="rare"></ul>
+              <p class="match" id="match"></p>
+            </div>
+          </div>
+          <p class="prompt"><span id="status"></span><i class="cur" aria-hidden="true"></i></p>
+        </div>
+      </div>
+    </div>
+
+    <p class="odds">With no model a digi only says its stock phrases. Linking here is a simulation: no model is called, the lines are scripted, the time is your clock and the weather is made up.<br>Spawned digis roll Common 55%, Uncommon 27%, Rare 12%, Epic 5%, Glitched 1%. Free digis are built from the basic layers and stop at Rare.</p>
+
+    <fieldset class="recent">
+      <legend id="recentl">Recently generated, saved in this browser</legend>
+      <div id="recent"></div>
+    </fieldset>
+
+    <details class="recent prompt">
+      <summary>Seed prompt for this digi</summary>
+      <pre id="sp" tabindex="0" aria-label="Seed prompt"></pre>
+      <button type="button" class="btn small" id="copy">Copy seed prompt</button>
+    </details>
+
+    <footer class="statusbar">
+      <div class="cell">Seed <span id="seed"></span></div>
+      <div class="cell">Generated this visit <span class="digits" id="count">000000</span></div>
+      <div class="cell grow" id="world"></div>
+      <div class="cell grow">Preview only. Nothing is spawned.</div>
+    </footer>
+  </section>
+  <p class="note">created out of boredom by <a href="https://x.com/wavesnshapes" target="_blank" rel="noopener">wavesnshapes</a>. no digis were harmed.</p>
+  <div class="sr" role="status" id="say"></div>
+  <div class="modal" id="concept" hidden>
+    <div class="win dlg wide" role="dialog" aria-modal="true" aria-labelledby="cont">
+      <header class="bar"><h2 id="cont">Concept</h2></header>
+      <div class="pitch" id="pitch" tabindex="0">
+        <p>A digi is a creature you own, fight with, and occasionally get insulted by.</p>
+        <p>Each one is a screen-headed entity, a purely digital being grown from a single seed. The seed fixes its looks, its gear and its temperament in one roll.</p>
+        <p>Gear is the stat sheet. Blades mean speed and damage on thin armor. A shield means it plans to outlast you. You can read an opponent before the first turn, and they can read you.</p>
+        <p>Rarity buys range, not wins. A rarer digi carries more tools: an extra attachment, a skill, a combo line. It does not carry a number that ends the match. The balance target is specific: a sharp player on a Rare beats an average player on a Glitched. Narrowly, but they do.</p>
+        <p>Every digi has tendencies, a temperament it keeps for life. Left alone it only has a few stock phrases. Wire in your own AI model and it wakes up: it thinks for itself, speaks when it feels like it, and forms its own take on the world around you.</p>
+        <p><b>Free or spawned.</b> Anyone gets a free digi. Generate one inside a companion: no account, no wallet, nothing to pay. Free digis are built from the basic layers: a few bodies, plain colours, nothing above Rare. A spawned digi is the real thing. It is an NFT on Ethereum, rolled from the full trait set, and fixed the moment it spawns. Nobody can change it afterward. Not you, not me.</p>
+        <p><b>It grows where you work.</b> A digi lives in the tools you already use and grows as you use them. Every digi starts at AI: polite, eager, a bit dim. A spawned digi goes on to AGI, which is cocky, and then ASI, which calls you a meatbag and keeps a list. That takes months, not a weekend. Growth is looks and attitude only. It never adds power, it is counted per tool, and it stays with you, not with the token. Free digis stay at AI.</p>
+        <p><b>Get a companion.</b> They are free and they are on GitHub: a companion for the <a href="https://claude.ai/artifact/EwEJPtBhnkQ76raMpPDSjb" target="_blank" rel="noopener">Claude desktop app</a>, a plugin for OpenCode in the desktop app and in the terminal, and a Claude Code plugin that is still experimental. Everything is at <a href="https://github.com/wavesnshapes/digi" target="_blank" rel="noopener">github.com/wavesnshapes/digi</a>. With nobody signed in, a companion makes no network requests at all.</p>
+        <p><b>Your wallet stays here.</b> digi.directory is the only place that ever talks to your wallet. Signing in is one signed message. It is never a transaction and it costs nothing. Companions pair with a short code you approve here, and they never see a wallet or a key.</p>
+        <p>The loop: spawn, sign in, bring your digi into your tools, and later queue into a 1v1 against a random player. Turn-based 2D first. A pixel/block based 3D game later.</p>
+        <p>It's early. The chain is Ethereum, nothing is spawned yet, and most of the numbers will change. If you see a hole in it or a better way to do it, tell me on X: <a href="https://x.com/wavesnshapes" target="_blank" rel="noopener">wavesnshapes</a>.</p>
+      </div>
+      <div class="dlgb"><span class="bk"><button type="button" class="btn" id="conclose" aria-keyshortcuts="Escape">Close</button><span class="keys" aria-hidden="true"><kbd>Esc</kbd></span></span></div>
+    </div>
+  </div>
+  <div class="modal" id="ask" hidden>
+    <div class="win dlg" role="dialog" aria-modal="true" aria-labelledby="askt" aria-describedby="askd">
+      <header class="bar"><h2 id="askt"></h2></header>
+      <p id="askd"></p>
+      <div class="dlgb">
+        <span class="bk"><button type="button" class="btn" id="yes" aria-keyshortcuts="Enter Space">Yes, draw a new one</button><span class="keys" aria-hidden="true"><kbd>Enter</kbd><kbd>Space</kbd></span></span>
+        <span class="bk"><button type="button" class="btn plain" id="no" aria-keyshortcuts="Escape">No, keep it</button><span class="keys" aria-hidden="true"><kbd>Esc</kbd></span></span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="digi.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
