@@ -54,7 +54,9 @@ Apache License 2.0. See `LICENSE` and `NOTICE`.
 
 A digi is a seed and a generator version. `GEN_VERSION` in `src/data.js` is 1, and `test/golden/v1.json` holds what version 1 gives for a fixed list of seeds. A change to a trait table or to `makeDigi` changes every existing digi, so the test fails and CI blocks the merge. A new look is a new version beside the old one, never an edit.
 
-Free digis come from `makeFreeDigi` in `src/free.js`, which has its own tables and cannot change a spawned digi. Stage phrases (AI, AGI, ASI) are in `src/stages.js`.
+Version 1 is frozen: `node test/golden.mjs` will not rewrite its file.
+
+Free digis come from `makeFreeDigi` in `src/free.js`, which has its own tables and cannot change a spawned digi. They roll Common, Uncommon or Rare. Stage phrases (AI, AGI, ASI) are in `src/stages.js`. The small screen glitches of Rare and Epic digis are in `src/glitch.js`.
 
 ```
 node build.mjs     # rebuild the plugins from src/

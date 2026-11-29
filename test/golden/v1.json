@@ -1,7 +1,7 @@
 {
  "note": "Generator version 1: sha256 of every field of makeDigi(seed). If this fails, a spawned digi changed. Do not rewrite this file, undo the change.",
  "version": 1,
- "frozen": false,
+ "frozen": true,
  "seeds": {
   "0": "53a26ec182e79d58886b6c449eaf15f092480b9ce6ec6b78821581a0f5ed46a5",
   "1": "7b15723584571ec9fe08e3b856da5d80e6b5a1ff793250823146119380ccb691",
