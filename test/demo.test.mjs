@@ -55,6 +55,5 @@ test('the page keeps its promises in words',()=>{
   assert.ok(!/—/.test(html),'no em dashes in copy');
   assert.ok(!/TV set|robot/i.test(html));
   assert.match(html,/screen-headed entit/);
-  assert.match(html,/aria-disabled="true"[^>]*>[\s\S]{0,400}Spawn/);   // spawning stays "Coming soon"
-  assert.match(html,/Coming soon/);
+  assert.match(html,/<a class="btn mint" id="mint" href="spawn\/">/);   // Spawn goes to the spawn page
 });

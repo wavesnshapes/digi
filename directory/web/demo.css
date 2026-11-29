@@ -63,17 +63,12 @@ kbd{font:11px/1 Tahoma,Verdana,Geneva,sans-serif;color:#15161c;background:#e9ebe
 .btn.plain{box-shadow:inset -1px -1px var(--lo),inset 1px 1px #e9ebee}
 .btn.plain:active{box-shadow:inset 1px 1px var(--lo)}
 .note a:focus-visible{outline:1px dotted #fff;outline-offset:2px}
-.mintwrap{position:relative;display:inline-flex}
 #conceptbtn{margin-left:auto}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .tier{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;padding:0;border:0;min-width:0}
 .tier legend{padding:0;float:left;margin-right:14px;min-height:44px;display:flex;align-items:center}
 .chk input:focus-visible{outline:1px dotted #000;outline-offset:3px}
-.mint{display:inline-flex;align-items:center;gap:8px;color:#7b7f88;text-shadow:1px 1px 0 #fff;cursor:not-allowed}
-.mint:active{border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo),inset 1px 1px #e9ebee,0 0 0 1px #000;padding:10px 22px}
-.mint svg{filter:drop-shadow(1px 1px 0 #fff)}
-.tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#ffffe1;color:#000;border:1px solid #000;padding:2px 7px;white-space:nowrap;font-size:12px;visibility:hidden;z-index:3}
-.mintwrap:hover .tip,.mintwrap:focus-within .tip,.mintwrap.show .tip{visibility:visible}
+.mint{gap:8px}
 .row{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;width:100%;cursor:pointer}
 .row.col{flex-direction:column;gap:0}
 .row:hover,.row:focus-visible,.row.on{background:var(--p);color:#07050f;text-shadow:none}
@@ -125,7 +120,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   .dlgb .bk{flex:1}
   .dlgb .btn{width:100%}
   .tools #talk{order:1}
-  .tools .mintwrap{order:2}
+  .tools .mint{order:2}
   .tools #conceptbtn{order:3;grid-column:1/-1;margin-left:0}
   .tools .chk{order:5}
   .tools .tier{order:4}
@@ -133,9 +128,6 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   .tools #signin{order:3;grid-column:1/-1}
   .btn{width:100%;padding-left:10px;padding-right:10px}
   .btn:active{padding:11px 9px 9px 11px}
-  .mintwrap{width:100%;margin-left:0}
-  .mint{justify-content:center}
-  .mint:active{padding:10px}
   .moves li,.row{flex-wrap:wrap}
   .cell.grow{min-width:0;flex-basis:100%}
 }

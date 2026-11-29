@@ -65,11 +65,9 @@ try{
     await page.locator('#moves .row').first().click();
     await page.waitForFunction(()=>/ uses /.test(document.getElementById('status').textContent));
     steps.push('talk, linked model simulation and playing a move work');
-    await page.getByRole('button',{name:'Spawn'}).click({force:true});
-    assert.equal(await page.locator('#mint').getAttribute('aria-disabled'),'true');
-    assert.ok(await page.locator('#minttip').isVisible());
+    assert.equal(await page.getByRole('link',{name:'Spawn'}).getAttribute('href'),'spawn/');
     assert.equal(await page.getByRole('link',{name:'Sign in'}).getAttribute('href'),'account/');
-    steps.push('Spawn says Coming soon and does nothing else, Sign in links to account/');
+    steps.push('Spawn links to spawn/, Sign in links to account/');
     // concept dialog: opens, traps focus, closes on Escape, focus returns
     await page.getByRole('button',{name:'Concept'}).click();
     await page.getByRole('dialog',{name:'Concept'}).waitFor();

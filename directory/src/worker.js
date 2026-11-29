@@ -18,7 +18,7 @@ function get(env) {
       config: {
         domain: env.SITE_DOMAIN, origin: env.SITE_ORIGIN,
         chainId: Number(env.CHAIN_ID), deployBlock: Number(env.DEPLOY_BLOCK || 0),
-        adminToken: env.ADMIN_TOKEN || '', contract: env.DIGI_CONTRACT,
+        adminToken: env.ADMIN_TOKEN || '', mainnetSpawn: env.ALLOW_MAINNET_SPAWN || '', contract: env.DIGI_CONTRACT,
         cardUnitAmount: Number(env.CARD_UNIT_AMOUNT || 0), cardCurrency: env.CARD_CURRENCY || 'usd', cardMaxQuantity: Number(env.CARD_MAX_QUANTITY || 5),
       },
     });

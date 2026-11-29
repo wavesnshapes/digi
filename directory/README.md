@@ -10,6 +10,8 @@ Two deployments, kept apart on purpose:
 - **Account service** (`src/`, `web/`): sign-in, ownership, passes, growth, the pages. It only reads the chain. It holds no key and cannot send a transaction.
 - **Signer worker** (`signers/`): the spawn keeper, which calls `deliver` so a buyer signs once, and the card spawner, which places held orders for paid Stripe checkouts. Own database, two low-balance keys of its own, one route (the Stripe webhook).
 
+Spawning through the site is **testnet only**. On Ethereum mainnet `/spawn/info` reports it closed and checkout is refused until `ALLOW_MAINNET_SPAWN=audit-done` is set, and that waits for the independent audit. This is the site's own lock. The contract's lock is its owner calling `setOpen`.
+
 Card payments are **test mode only**. A live Stripe key is refused until `ALLOW_LIVE_PAYMENTS=legal-review-done` is set, and that waits for legal review.
 
 ## Layout

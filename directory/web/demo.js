@@ -445,7 +445,6 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Tab"){e.preventDefault();(document.activeElement===$("yes")?$("no"):$("yes")).focus()}
 });
 $("talk").addEventListener("click",()=>{speech=null;nextTalk=0});
-$("mint").addEventListener("click",()=>{const w=$("mintwrap");w.classList.add("show");setTimeout(()=>w.classList.remove("show"),1800)});
 $("link").addEventListener("change",e=>{linked=e.target.checked;speech=null;nextTalk=0;worldCell()});
 $("copy").addEventListener("click",()=>{
   const b=$("copy"), fail=()=>{b.textContent="Select the text above and copy it"};
