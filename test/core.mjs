@@ -5,7 +5,7 @@ export const CORE=['data.js','make.js','free.js','stages.js','prompt.js'];
 export const src=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 export const repo=n=>readFileSync(new URL('../'+n,import.meta.url),'utf8');
 export function load(text=CORE.map(src).join('\n')){
-  return new Function(text+'\nreturn {GEN_VERSION,FREE_VERSION,FREE,FRAMES,TEND,STAGES,STAGE,HEAD_WORDS,makeDigi,makeFreeDigi,buildPrompt,stageBank,stageOf,phrase,mulberry32}')();
+  return new Function(text+'\nreturn {GEN_VERSION,FREE_VERSION,FREE,FRAMES,TEND,STAGES,STAGE,makeDigi,makeFreeDigi,buildPrompt,stageBank,stageOf,phrase,mulberry32}')();
 }
 // everything a digi is, in one fixed text form: the grid as rows of cell ids, then every other field as it comes
 export const canon=d=>JSON.stringify(Object.assign({},d,{G:d.G.map(r=>Array.from(r).join(','))}));

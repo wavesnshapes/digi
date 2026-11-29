@@ -79,7 +79,7 @@ function makeFreeDigi(seed){
   const faceText=`(${face.eyes[0]}${face.mouth}${face.eyes[1]})`;
 
   // sheet
-  const setName=hx===6?"Cube set":"Slim set";
+  const setName=hx===6?"Cube head":"Slim head";
   const setBoost=hx===6?{2:1.1}:{3:1.15};
   const antBoost=ant==="mast"?{4:1.15}:ant==="rabbit ears"?{4:1.1}:{};
   const w=F.bias.map(v=>v*rf(.75,1.25));

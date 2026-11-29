@@ -1,6 +1,6 @@
 # digi
 
-A digi is a small neural network creature with a TV for a head. This plugin gives you one as a companion in Claude Code. It floats above your prompt, you drag it wherever there is room, and it stays there. This is the free companion from digi.directory: no wallet, no NFT.
+A digi is a small screen-headed entity. This plugin gives you one as a companion in Claude Code. It floats above your prompt, you drag it wherever there is room, and it stays there. This is the free companion from digi.directory: no wallet, no NFT.
 
 ## What it does
 

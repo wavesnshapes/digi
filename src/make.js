@@ -13,8 +13,8 @@ function makeDigi(seed){
   const rect=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,c)};
   const m=(dx,y,w,h,c)=>{if(w<1||h<1)return;rect(12+dx,y,w,h,c);rect(12-dx-w,y,w,h,c)};
 
-  // the set: every digi is a TV with something to carry it
-  // the set always ends on row 12, so a shorter set sits lower and every body gets rows 13 to 23
+  // the head: every digi is a screen head with a body to carry it
+  // the head always ends on row 12, so a shorter head sits lower and every body gets rows 13 to 23
   const hx=pick([5,6,7,8]), hh=ri(8,10), ht=13-hh, hb=12, tt=14, ao=ht-3;
 
   // upgrades come with rarity
@@ -97,7 +97,7 @@ function makeDigi(seed){
   const faceText=line?`(${face.eyes[0]}${face.mouth}${face.eyes[1]})`:`(${face.eyes[0]} ${face.mouth} ${face.eyes[1]})`;
 
   // sheet
-  const setName=hx>=7?"Wide set":hx===6?"Cube set":"Slim set";
+  const setName=hx>=7?"Wide head":hx===6?"Cube head":"Slim head";
   const setBoost=hx>=7?{0:1.15}:hx===6?{2:1.1}:{3:1.15};
   const w=F.bias.map(v=>v*rf(.75,1.25));
   const boosts=[setBoost,ANT_BOOST[ant]].concat(ups.map(u=>ATT[u].boost));

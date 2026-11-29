@@ -187,7 +187,7 @@ const RARITY = ["Common","Uncommon","Rare","Epic","Glitched"];
 const BUDGET = [230,265,300,340,390];
 // Body frames. Every digi floats: a compact torso with a pair of arms and something underneath to keep it
 // in the air. Each frame is the right half of the body, drawn by hand on a 12 by 11 grid and mirrored.
-// Row 0 is the neck row under the set. M metal, S casing, A accent, D dark, G glow, F flame.
+// Row 0 is the neck row under the head. M metal, S casing, A accent, D dark, G glow, F flame.
 // hand: where blades and shields mount. chest: row for the chest detail. All frames are equally likely.
 const FRAMES = {
   hover:{t:["D...........","MMMMM.......","MMMMM.SS....","MMMMM.SS....","MMMM..SS....","MMMM..AA....","MMM.........","DD..........","FF..........","FF..........","F..........."],hand:[7,5],chest:2,bias:[.9,1,.8,1.3,1.3]},
@@ -310,8 +310,8 @@ function makeDigi(seed){
   const rect=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,c)};
   const m=(dx,y,w,h,c)=>{if(w<1||h<1)return;rect(12+dx,y,w,h,c);rect(12-dx-w,y,w,h,c)};
 
-  // the set: every digi is a TV with something to carry it
-  // the set always ends on row 12, so a shorter set sits lower and every body gets rows 13 to 23
+  // the head: every digi is a screen head with a body to carry it
+  // the head always ends on row 12, so a shorter head sits lower and every body gets rows 13 to 23
   const hx=pick([5,6,7,8]), hh=ri(8,10), ht=13-hh, hb=12, tt=14, ao=ht-3;
 
   // upgrades come with rarity
@@ -394,7 +394,7 @@ function makeDigi(seed){
   const faceText=line?`(${face.eyes[0]}${face.mouth}${face.eyes[1]})`:`(${face.eyes[0]} ${face.mouth} ${face.eyes[1]})`;
 
   // sheet
-  const setName=hx>=7?"Wide set":hx===6?"Cube set":"Slim set";
+  const setName=hx>=7?"Wide head":hx===6?"Cube head":"Slim head";
   const setBoost=hx>=7?{0:1.15}:hx===6?{2:1.1}:{3:1.15};
   const w=F.bias.map(v=>v*rf(.75,1.25));
   const boosts=[setBoost,ANT_BOOST[ant]].concat(ups.map(u=>ATT[u].boost));
@@ -523,7 +523,7 @@ function makeFreeDigi(seed){
   const faceText=`(${face.eyes[0]}${face.mouth}${face.eyes[1]})`;
 
   // sheet
-  const setName=hx===6?"Cube set":"Slim set";
+  const setName=hx===6?"Cube head":"Slim head";
   const setBoost=hx===6?{2:1.1}:{3:1.15};
   const antBoost=ant==="mast"?{4:1.15}:ant==="rabbit ears"?{4:1.1}:{};
   const w=F.bias.map(v=>v*rf(.75,1.25));
@@ -578,7 +578,7 @@ const stageOf=s=>STAGE[s]?s:"AI";
 const stageBank=(d,stage)=>STAGE[d.free?"AI":stageOf(stage)].w.concat(d.bank);
 const ODDS=[.55,.27,.12,.05,.01];
 const ANT_ODDS={"rabbit ears":.3,"mast":.2,"loop":.15,"handle":.15,"dish":.1,"no antenna":.1};
-const SET_ODDS={"Wide set":.5,"Cube set":.25,"Slim set":.25};
+const SET_ODDS={"Wide head":.5,"Cube head":.25,"Slim head":.25};
 const poolOf=a=>a==="double blades"?4:(a==="blade"||a==="shield")?5:6;
 const pairOk=(a,b)=>!((a==="double blades"&&(b==="blade"||b==="shield"))||(b==="double blades"&&(a==="blade"||a==="shield")));
 function attOdds(a){
@@ -819,17 +819,14 @@ function fxMove(d,pl,t,k,p,front){
 }
 
 
-// The words for the head in the seed prompt. PROVISIONAL: whether "TV set" stays is an open question, and these two
-// lines are the only place it is said. Changing them changes no digi, only the prompt (test/golden/prompts-v1.json).
-const HEAD_WORDS = {body:"TV set", head:"Your head is the TV."};
 // stage is optional. Left out, the prompt has no stage line, which is how every companion calls it today.
 function buildPrompt(d,stage){
-  const parts=[`a ${d.setName.toLowerCase().replace(" set","")} ${HEAD_WORDS.body} on a ${d.plan} frame`, d.ant==="no antenna"?"no antenna":`a ${d.ant} antenna`].concat(d.ups.map(u=>u));
+  const parts=[`a ${d.setName.toLowerCase()} on a ${d.plan} frame`, d.ant==="no antenna"?"no antenna":`a ${d.ant} antenna`].concat(d.ups.map(u=>u));
   const st=stage===undefined?null:d.free?"AI":stageOf(stage);
   const L=[];
   L.push(`You are ${d.name}, a digi: a neural network entity living in digital reality. `+(d.free?`You are a free digi from seed ${d.hex}. Nobody has spawned you.`:`You were minted as token #${d.token} from seed ${d.hex}.`));
   L.push("");
-  L.push(`BODY: ${parts.join(", ")}. ${HEAD_WORDS.head} Your face is typed in characters on its screen: ${d.faceText}`);
+  L.push(`BODY: ${parts.join(", ")}. Your head is a screen. Your face is typed in characters on it: ${d.faceText}`);
   L.push(`TYPE: ${d.type}, ${RARITY[d.rar]}. You beat ${d.beats} types and are weak to ${d.weak} types.`);
   L.push(`STATS (out of 99): ${STATS.map((n,i)=>`${n} ${d.stats[i]}`).join(", ")}.`);
   L.push(`MOVES: ${d.moves.map(m=>`${m[0]} (power ${m[1]})`).join(", ")}.`);

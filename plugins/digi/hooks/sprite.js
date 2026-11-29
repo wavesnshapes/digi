@@ -14,7 +14,7 @@ const RARITY = ["Common","Uncommon","Rare","Epic","Glitched"];
 const BUDGET = [230,265,300,340,390];
 // Body frames. Every digi floats: a compact torso with a pair of arms and something underneath to keep it
 // in the air. Each frame is the right half of the body, drawn by hand on a 12 by 11 grid and mirrored.
-// Row 0 is the neck row under the set. M metal, S casing, A accent, D dark, G glow, F flame.
+// Row 0 is the neck row under the head. M metal, S casing, A accent, D dark, G glow, F flame.
 // hand: where blades and shields mount. chest: row for the chest detail. All frames are equally likely.
 const FRAMES = {
   hover:{t:["D...........","MMMMM.......","MMMMM.SS....","MMMMM.SS....","MMMM..SS....","MMMM..AA....","MMM.........","DD..........","FF..........","FF..........","F..........."],hand:[7,5],chest:2,bias:[.9,1,.8,1.3,1.3]},
@@ -138,8 +138,8 @@ function makeDigi(seed){
   const rect=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,c)};
   const m=(dx,y,w,h,c)=>{if(w<1||h<1)return;rect(12+dx,y,w,h,c);rect(12-dx-w,y,w,h,c)};
 
-  // the set: every digi is a TV with something to carry it
-  // the set always ends on row 12, so a shorter set sits lower and every body gets rows 13 to 23
+  // the head: every digi is a screen head with a body to carry it
+  // the head always ends on row 12, so a shorter head sits lower and every body gets rows 13 to 23
   const hx=pick([5,6,7,8]), hh=ri(8,10), ht=13-hh, hb=12, tt=14, ao=ht-3;
 
   // upgrades come with rarity
@@ -222,7 +222,7 @@ function makeDigi(seed){
   const faceText=line?`(${face.eyes[0]}${face.mouth}${face.eyes[1]})`:`(${face.eyes[0]} ${face.mouth} ${face.eyes[1]})`;
 
   // sheet
-  const setName=hx>=7?"Wide set":hx===6?"Cube set":"Slim set";
+  const setName=hx>=7?"Wide head":hx===6?"Cube head":"Slim head";
   const setBoost=hx>=7?{0:1.15}:hx===6?{2:1.1}:{3:1.15};
   const w=F.bias.map(v=>v*rf(.75,1.25));
   const boosts=[setBoost,ANT_BOOST[ant]].concat(ups.map(u=>ATT[u].boost));
@@ -351,7 +351,7 @@ function makeFreeDigi(seed){
   const faceText=`(${face.eyes[0]}${face.mouth}${face.eyes[1]})`;
 
   // sheet
-  const setName=hx===6?"Cube set":"Slim set";
+  const setName=hx===6?"Cube head":"Slim head";
   const setBoost=hx===6?{2:1.1}:{3:1.15};
   const antBoost=ant==="mast"?{4:1.15}:ant==="rabbit ears"?{4:1.1}:{};
   const w=F.bias.map(v=>v*rf(.75,1.25));
