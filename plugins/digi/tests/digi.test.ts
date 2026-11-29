@@ -109,6 +109,11 @@ describe('digi', () => {
     const ui = await $.ui.mount({ plugin: 'digi', surface: 'desktop', component: 'Pane', requestId: 'digi-widget', props: { ...PANE, placement: 'widget' } as never })
     const drawn = JSON.stringify(await ui.drawn())
     expect(drawn).toContain('<svg')
+    // screen effects stay inside the screen: the glow and colour split filter is only ever used inside the screen's clip
+    const svg = drawn.replace(/\\+"/g, '"')
+    const used = svg.split('filter="url(#crt)"').length - 1
+    expect(used).toBeGreaterThan(0)
+    expect(svg.split('<g clip-path="url(#scr)"><g filter="url(#crt)">').length - 1).toBe(used)
     await ui.press({ key: 'poke' })
     await ui.unmount()
   })

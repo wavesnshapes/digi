@@ -643,7 +643,7 @@ function compose(d, m) {
     for (let x = 0; x < BW; x++) {
       const id = d.G[y][x]; if (!id) continue;
       const c = d.rgb[y][x]; let r = c[0], g = c[1], b = c[2];
-      if (y === Math.floor(rev) && rev < BH) { r = g = b = 255 }
+      if (id === 10 && y === Math.floor(rev) && rev < BH) { r = g = b = 255 }
       else if (id === 7 || (id === 3 && d.rar >= 3) || (id === 6 && d.rar >= 2)) { const q = pulse * (id === 7 ? 1 : .55); r += (255 - r) * q; g += (255 - g) * q; b += (255 - b) * q }
       else if (id === 11) { r = 255; g = 110 + Math.random() * 130; b = 30 }
       const xx = x + rs; if (xx < 0 || xx >= BW) continue;
@@ -651,8 +651,8 @@ function compose(d, m) {
     }
   }
   layer(true);
-  // still arriving: static where the rest of it will be
-  if (rev < BH) for (let y = Math.floor(rev) + 1; y < BH; y++) for (let x = 0; x < BW; x++) if (Math.random() < .1) { const i = (y * BW + x) * 4, v = 120 + Math.random() * 120; buf[i] = buf[i + 1] = buf[i + 2] = v; buf[i + 3] = 1 }
+  // still arriving: static, only on the part of the screen that has not arrived yet
+  if (rev < BH) for (let y = Math.max(d.scr.y0, Math.floor(rev) + 1); y <= d.scr.y1; y++) for (let x = d.scr.x0; x <= d.scr.x1; x++) if (Math.random() < .1) { const i = (y * BW + x) * 4, v = 120 + Math.random() * 120; buf[i] = buf[i + 1] = buf[i + 2] = v; buf[i + 3] = 1 }
 
   // every row slides sideways by how far it is from the row it is held by; the head lags a little more. Nothing is scaled.
   const bob = m.dragging ? 1 : Math.round(1 + Math.sin(t * 2.2) * .9);

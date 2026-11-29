@@ -17,18 +17,10 @@ html,body{height:100%}
 body{margin:0;background:#150a45;color:var(--ink);font:13px/1.4 Tahoma,Verdana,Geneva,sans-serif;overflow:hidden;user-select:none}
 body.float{background:transparent}
 body.float #picker{padding:0}
-.crt{--p:#9af;--pd:#668;--gl:rgba(120,160,255,.5);--bg:#0c0a22;position:relative;overflow:hidden;isolation:isolate;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:radial-gradient(ellipse at 50% 45%,var(--bg),#05030c 88%);padding:10px 12px;font:15px/1.35 'DotGothic16','Courier New',monospace;color:var(--p);text-shadow:-1px 0 rgba(255,45,95,.5),1px 0 rgba(45,215,255,.5),0 0 9px var(--gl)}
-.crt::before,.crt::after,.mask{content:"";position:absolute;pointer-events:none}
-.crt::before{inset:0;z-index:5;background:repeating-linear-gradient(0deg,rgba(0,0,0,.36) 0 1px,transparent 1px 3px)}
-.mask{inset:0;z-index:5;background:repeating-linear-gradient(90deg,rgba(255,0,0,.11) 0 1px,rgba(0,255,0,.07) 1px 2px,rgba(0,0,255,.12) 2px 3px);mix-blend-mode:screen}
-.crt::after{inset:0;z-index:6;background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(0,0,0,.42) 100%),linear-gradient(160deg,rgba(255,255,255,.08),transparent 28%);box-shadow:inset 0 0 36px rgba(0,0,0,.7)}
-.live{animation:flick .13s steps(2) infinite}
-@keyframes flick{50%{opacity:.975}}
-.crt.tune .live{animation:tune .22s steps(4)}
-@keyframes tune{0%{transform:translateX(-10px) skewX(6deg);filter:brightness(2.2)}40%{transform:translateX(6px) skewX(-3deg);filter:brightness(1.5)}100%{transform:none;filter:none}}
+.readout{--p:#9af;--pd:#668;--gl:rgba(120,160,255,.5);--bg:#0c0a22;position:relative;overflow:hidden;isolation:isolate;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:var(--bg);padding:10px 12px;font:15px/1.35 'DotGothic16','Courier New',monospace;color:var(--p)}
 .nm{margin:2px 0 0;font:inherit;font-size:22px;line-height:1.1;color:#fff}
 #sStatus{margin:0;min-height:20px;color:var(--pd);text-align:center}
-.gl{color:#7dfcff!important;text-shadow:-1px 0 #ff2d5f,1px 0 #2dd7ff;animation:starjit .18s steps(2) infinite}
+.gl{color:#7dfcff!important;animation:starjit .18s steps(2) infinite}
 @keyframes starjit{50%{transform:translateX(1px) skewX(-8deg)}}
 #seedp{margin-top:8px}
 #seedp pre{margin:6px 0 0;max-height:160px;overflow:auto;white-space:pre-wrap;font:12px/1.4 'Courier New',monospace;user-select:text}
@@ -38,7 +30,7 @@ body.float #picker{padding:0}
 .dlgb{display:flex;flex-wrap:wrap;gap:10px;padding:0 8px 8px}
 .bk{display:flex;flex-direction:column;align-items:center;gap:4px}
 kbd{font:11px/1 Tahoma,Verdana,sans-serif;border:1px solid var(--lo);background:#fff;padding:2px 5px;margin:0 2px}
-.crt .hd{display:flex;justify-content:space-between;gap:8px;min-height:20px;color:var(--p)}
+.readout .hd{display:flex;justify-content:space-between;gap:8px;min-height:20px;color:var(--p)}
 #sStars{display:inline-block;color:var(--rc);letter-spacing:.08em}
 #stage{display:flex;justify-content:center;height:180px}
 #stage #pet{position:static;width:180px}
@@ -119,7 +111,7 @@ fieldset{margin:10px 0 0;border:2px groove #eceef0;padding:4px 8px 8px}
 .opt.size input{display:block;width:100%;height:22px;margin:4px 0 0}
 .note{margin:8px 0 0;color:#3a3c46}
 @media(max-width:380px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.grip,#gear{transition:none}.live,.crt.tune .live,.gl{animation:none}}
+@media(prefers-reduced-motion:reduce){.grip,#gear{transition:none}.gl{animation:none}}
 
 </style>
 </head>
@@ -135,7 +127,7 @@ fieldset{margin:10px 0 0;border:2px groove #eceef0;padding:4px 8px 8px}
   <section class="win" aria-labelledby="pt">
     <header class="tbar"><h1 id="pt">digi.directory - companion</h1><button type="button" class="mini" id="close" hidden>Done</button></header>
     <div class="body">
-      <div class="crt" id="crt"><div class="mask"></div>
+      <div class="readout" id="readout">
         <div class="live">
           <div class="hd"><span id="sToken"></span><span id="sStars"></span></div>
           <div id="stage"></div>
@@ -474,20 +466,28 @@ for(let v=0;v<256;v++){CH[0].push(`rgb(${v},0,0)`);CH[1].push(`rgb(0,${v},0)`);C
 
 function paint(ctx,d,o){
   const {cell,ox,oy,ab}=o, rev=o.rev===undefined?H:o.rev, edge=Math.floor(rev), pulse=o.pulse||0;
+  // Screen effects (colour split, scanlines, the bright arrival line) are drawn only inside the screen of the head.
+  // The head frame and the body are drawn clean. ab is the colour split in pixels, 0 turns the screen effects off.
+  const sc=d.scr, SX=ox+sc.x0*cell, SY=oy+sc.y0*cell, SW=(sc.x1-sc.x0+1)*cell, SH=(sc.y1-sc.y0+1)*cell;
   ctx.globalCompositeOperation="lighter";
-  for(let p=0;p<3;p++){
-    const off=(p-1)*ab;
-    for(let y=0;y<H&&y<=edge;y++){
-      const rs=o.shift?(o.shift[y]||0):0;
-      for(let x=0;x<24;x++){
-        const id=d.G[y][x]; if(!id)continue;
-        const c=d.rgb[y][x]; let v=c[p];
-        if(y===edge&&rev<H)v=255;
-        else if(id===7||(id===3&&d.rar>=3)||(id===6&&d.rar>=2))v=Math.round(v+(255-v)*pulse*(id===7?1:.55));
-        else if(id===11&&o.flick)v=p===0?255:p===1?Math.round(110+Math.random()*130):30;
-        ctx.fillStyle=CH[p][v];
-        ctx.fillRect(ox+(x+rs)*cell+off,oy+y*cell,cell,cell);
+  for(let y=0;y<H&&y<=edge;y++){
+    const rs=o.shift?(o.shift[y]||0):0, inScr=y>=sc.y0&&y<=sc.y1;
+    for(let pass=0;pass<(inScr?2:1);pass++){ // 0 everything but the screen, 1 the screen cells, kept inside the screen
+      const scr=pass===1;
+      if(scr){ctx.save();ctx.beginPath();ctx.rect(SX+rs*cell,oy+y*cell,SW,cell);ctx.clip()}
+      for(let p=0;p<3;p++){
+        const off=scr?(p-1)*ab:0;
+        for(let x=0;x<24;x++){
+          const id=d.G[y][x]; if(!id||(id===10)!==scr)continue;
+          const c=d.rgb[y][x]; let v=c[p];
+          if(scr&&y===edge&&rev<H)v=255;
+          else if(id===7||(id===3&&d.rar>=3)||(id===6&&d.rar>=2))v=Math.round(v+(255-v)*pulse*(id===7?1:.55));
+          else if(id===11&&o.flick)v=p===0?255:p===1?Math.round(110+Math.random()*130):30;
+          ctx.fillStyle=CH[p][v];
+          ctx.fillRect(ox+(x+rs)*cell+off,oy+y*cell,cell,cell);
+        }
       }
+      if(scr)ctx.restore();
     }
   }
   if(rev>d.scr.y1+1){
@@ -516,6 +516,16 @@ function paint(ctx,d,o){
     ctx.restore();
   }
   ctx.globalCompositeOperation="source-over";
+  if(ab){ // scanlines, on the screen only
+    const shown=Math.min(SH,(edge+1-sc.y0)*cell);
+    if(shown>0){
+      ctx.save();ctx.beginPath();ctx.rect(SX,SY,SW,shown);ctx.clip();
+      ctx.fillStyle="rgba(0,0,0,.3)";
+      const step=cell/2, th=Math.max(1,cell*.14);
+      for(let y=SY;y<SY+SH;y+=step)ctx.fillRect(SX,y,SW,th);
+      ctx.restore();
+    }
+  }
 }
 
 
@@ -829,8 +839,8 @@ function frame(now){
     if(play&&(play.kind==="move"||play.kind==="fin"))fxMove(d,play,t,k,pp,front);
   };
   cast(false);ctx.drawImage(off,0,0);cast(true);
-  // still arriving: static where the rest of it will be
-  if(rev<H){ctx.fillStyle="rgba(255,255,255,.16)";for(let y=Math.floor(rev)+1;y<H;y++)for(let x=0;x<24;x++)if(Math.random()<.12)ctx.fillRect(OX+x*CELL,OX+y*CELL,CELL,CELL)}
+  // still arriving: static, only on the part of the screen that has not arrived yet
+  if(rev<H){const s=d.scr;ctx.fillStyle="rgba(255,255,255,.16)";for(let y=Math.max(s.y0,Math.floor(rev)+1);y<=s.y1;y++)for(let x=s.x0;x<=s.x1;x++)if(Math.random()<.12)ctx.fillRect(OX+x*CELL,OX+bob+y*CELL,CELL,CELL)}
   blit(bob);
   if(studio){
     const verb=play?(play.kind==="move"?"uses":play.kind==="fin"?"finishes with":"casts"):"";
@@ -993,13 +1003,11 @@ function paintThumb(th,now,i){
 }
 function viewDigi(seed,fresh){
   viewing=seed>>>0;setDigi(viewing);
-  const d=cur, crt=$("crt"), now=performance.now();
-  crt.style.setProperty("--p",`hsl(${d.h} 95% 78%)`);
-  crt.style.setProperty("--pd",`hsl(${d.h} 45% 62%)`);
-  crt.style.setProperty("--gl",`hsl(${d.h} 100% 60% / .55)`);
-  crt.style.setProperty("--bg",`hsl(${d.h} 60% 10%)`);
-  // the screen retunes, and a new one arrives line by line
-  if(!still){crt.classList.remove("tune");void crt.offsetWidth;crt.classList.add("tune")}
+  const d=cur, ro=$("readout"), now=performance.now();
+  ro.style.setProperty("--p",`hsl(${d.h} 95% 78%)`);
+  ro.style.setProperty("--pd",`hsl(${d.h} 45% 62%)`);
+  ro.style.setProperty("--gl",`hsl(${d.h} 100% 60% / .55)`);
+  ro.style.setProperty("--bg",`hsl(${d.h} 60% 10%)`);
   revT0=fresh?now:0;autoIdx=0;nextMove=now+(fresh?5000:7000);lastStatus="";
   $("sStars").classList.remove("gl");
   renderStudio();
