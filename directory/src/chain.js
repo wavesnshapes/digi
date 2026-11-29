@@ -61,6 +61,13 @@ export class RpcChain {
       return { owner: wordToAddress(w(0)), seed: BigInt('0x' + w(1)).toString(), genVersion: Number(BigInt('0x' + w(2))) };
     });
   }
+  // What the spawn looks like right now. Read-only, like everything else here.
+  async spawnState() {
+    const names = ['open()', 'price()', 'totalSupply()', 'pending()', 'MAX_SUPPLY()', 'MAX_PER_TX()', 'cardAllowance()', 'CARD_HOLD()'];
+    const rs = await this.rpc(names.map((n) => this.call(this.contract, selector(n))));
+    const v = rs.map((r) => { if (r.error || typeof r.result !== 'string' || r.result.length !== 66) throw new Error('rpc bad spawn state'); return BigInt(r.result); });
+    return { open: v[0] === 1n, price: v[1], remaining: Number(v[4] - v[2] - v[3]), maxPerTx: Number(v[5]), cardAllowance: Number(v[6]), cardHold: Number(v[7]) };
+  }
   // ERC-1271: lets a smart contract wallet vouch for a signature. Still only a read.
   async isValidSignature(address, hash, signatureHex) {
     const sig = signatureHex.replace(/^0x/, '');

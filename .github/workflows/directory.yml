@@ -1,7 +1,7 @@
 name: directory
 on:
   pull_request:
-    paths: ['directory/**', '.github/workflows/directory.yml']
+    paths: ['directory/**', 'contracts/src/**', 'src/data.js', 'src/make.js', '.github/workflows/directory.yml']
   push:
     branches: [main]
     paths: ['directory/**']
@@ -20,4 +20,8 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
+      # the chain tests compile the real contract, so its libraries have to be there
+      - run: npm ci --allow-git=all
+        working-directory: contracts
+      - run: npm run test:chain
       - run: npm run test:worker
